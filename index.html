@@ -46,18 +46,18 @@
       <header class="view-head">
         <div>
           <h1>Em andamento</h1>
-          <p class="muted">Pacientes admitidos aguardando atendimento médico. O tempo é contado automaticamente desde a admissão.</p>
+          <p class="muted">Pacientes admitidos com atendimento médico pendente. O tempo até o atendimento é calculado automaticamente quando a hora do atendimento é registrada.</p>
         </div>
       </header>
       <div class="cards-grid" id="listaAndamento"></div>
       <div class="empty" id="emptyAndamento" hidden>
         <div class="empty-ico">✓</div>
         <p>Nenhum paciente aguardando atendimento.</p>
-        <p class="muted">Ao registrar a hora de admissão sem hora de atendimento, o paciente aparece aqui com o cronômetro.</p>
+        <p class="muted">Ao registrar a hora de admissão sem hora de atendimento, o paciente aparece aqui como pendente.</p>
       </div>
       <details class="card meta-card">
         <summary>Tempos-alvo por classificação de risco</summary>
-        <p class="muted small">Usados para sinalizar o cronômetro. Referência: Protocolo de Manchester — ajuste se o serviço adotar outra meta.</p>
+        <p class="muted small">Usados para indicar se o tempo final ficou dentro ou acima da meta. Referência: Protocolo de Manchester — ajuste se o serviço adotar outra meta.</p>
         <div class="metas" id="metasEditor"></div>
       </details>
     </section>

@@ -68,10 +68,6 @@ function fmtDur(min) {
   if (h >= 24) { const d = Math.floor(h / 24); return `${d}d ${h % 24}h`; }
   return `${h}h ${pad(m)}min`;
 }
-function fmtClock(ms) {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
-}
 const median = a => { if (!a.length) return null; const s = [...a].sort((x,y)=>x-y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m-1]+s[m])/2); };
 const mean = a => a.length ? Math.round(a.reduce((x,y)=>x+y,0) / a.length) : null;
 
@@ -230,27 +226,15 @@ function renderAndamento() {
         </div>
         ${r.classificacao ? `<span class="risk" style="${riskStyle(r.classificacao)}">${esc(r.classificacao)}</span>` : ''}
       </div>
-      <div>
-        <div class="muted small">Aguardando desde ${fmtTime(r.admissao)} · ${fmtDate(r.admissao)}</div>
-        <div class="wait-clock" data-clock>--:--:--</div>
+      <div class="wait-meta">
+        <span>Admissão: <strong>${fmtTime(r.admissao)}</strong> · ${fmtDate(r.admissao)}</span>
+        <span class="tag tag-wait">Atendimento pendente</span>
       </div>
-      <div class="wait-meta"><span data-meta></span></div>
       <div class="wait-actions">
         <button class="btn btn-primary btn-sm" data-act="atender">✓ Registrar atendimento</button>
         <button class="btn btn-ghost btn-sm" data-act="abrir">Abrir ficha</button>
       </div>
     </article>`).join('');
-  tickClocks();
-}
-function tickClocks() {
-  $$('#listaAndamento .wait-card').forEach(card => {
-    const r = db.find(x => x.id === card.dataset.id); if (!r) return;
-    const ms = Date.now() - parseDT(r.admissao);
-    $('[data-clock]', card).textContent = fmtClock(ms);
-    const st = metaState(r.classificacao, Math.floor(ms / 60000));
-    $('[data-meta]', card).innerHTML = st ? `<span class="state state-${st.cls}">${st.cls === 'ok' ? '●' : '▲'} ${esc(st.txt)}</span>` : '<span class="muted">Sem meta para esta classificação</span>';
-  });
-  updateFormTimer();
 }
 
 function renderMetasEditor() {
@@ -292,7 +276,7 @@ function renderRegistros() {
       <td>${esc(r.grupo || '—')}<span class="td-sub">${esc(r.hipotese || '')}</span></td>
       <td>${r.classificacao ? `<span class="risk" style="${riskStyle(r.classificacao)}">${esc(r.classificacao)}</span>` : '<span class="muted">—</span>'}</td>
       <td>${statusTag(statusOf(r))}</td>
-      <td class="num">${isWaiting(r) ? '<span class="tag tag-wait">em espera</span>' : `<strong>${fmtDur(t)}</strong>`}
+      <td class="num">${isWaiting(r) ? '<span class="tag tag-wait">pendente</span>' : `<strong>${fmtDur(t)}</strong>`}
         ${st ? `<span class="td-sub" style="color:var(--${st.cls === 'ok' ? 'ok' : st.cls === 'warn' ? 'warn' : 'crit'})">${st.cls === 'ok' ? 'no prazo' : 'acima da meta'}</span>` : ''}</td>
     </tr>`;
   }).join('');
@@ -522,18 +506,16 @@ function closeForm() {
 function updateFormTimer() {
   if (!$('#drawer').classList.contains('open')) return;
   const f = $('#form'), adm = f.elements.admissao.value, at = f.elements.atendimento.value;
-  const panel = $('#timerPanel'); panel.classList.remove('running', 'late');
-  let val = '—', hint = 'Registre a admissão para iniciar a contagem';
+  const panel = $('#timerPanel'); panel.classList.remove('pending', 'late');
+  let val = '—', hint = 'Preencha admissão e atendimento';
   if (adm && at) {
     const m = minutesBetween(adm, at); val = fmtDur(m);
     const st = metaState(chipVals.classificacao, m);
     hint = m < 0 ? 'Atendimento anterior à admissão — verifique' : st ? st.txt : 'Tempo total registrado';
     if (m < 0 || (st && st.cls !== 'ok')) panel.classList.add('late');
   } else if (adm) {
-    const ms = Date.now() - parseDT(adm); val = fmtClock(ms); panel.classList.add('running');
-    const st = metaState(chipVals.classificacao, Math.floor(ms / 60000));
-    hint = st ? 'Em espera · ' + st.txt : 'Em espera · contando automaticamente';
-    if (st && st.cls !== 'ok') panel.classList.add('late');
+    val = 'Pendente'; panel.classList.add('pending');
+    hint = 'Aguardando a hora do atendimento médico';
   }
   $('#timerVal').textContent = val; $('#timerHint').textContent = hint;
 }
@@ -607,7 +589,7 @@ function bind() {
   $('#metasEditor').addEventListener('input', e => {
     const k = e.target.dataset.metaK; if (!k) return;
     metas[k] = e.target.value === '' ? null : Number(e.target.value);
-    saveMetas(); tickClocks();
+    saveMetas();
   });
 
   $('#tabela tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openForm(db.find(r => r.id === tr.dataset.id)); });
@@ -634,7 +616,6 @@ function bind() {
 document.documentElement.dataset.theme = localStorage.getItem(KEY_TEMA) || 'light';
 fillSelects(); renderMetasEditor(); bind(); applyPreset('tudo'); render();
 load().then(() => { renderMetasEditor(); render(); subscribe(); });
-setInterval(tickClocks, 1000);
 // Ao voltar para a aba, sincroniza de novo (caso o tempo real tenha caído)
 document.addEventListener('visibilitychange', () => { if (!document.hidden && sb) load().then(render); });
 })();
