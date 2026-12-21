@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIRAPS · Transferência de Cuidados</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">TC</div>
+      <div>
+        <div class="brand-title">Transferência de Cuidados</div>
+        <div class="brand-sub">DIRAPS · HRGu</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="btnNovo">＋ Novo registro</button>
+    <nav class="nav">
+      <button class="nav-item active" data-view="andamento"><span class="nav-ico">⏱</span>Em andamento <span class="nav-badge" id="badgeAndamento">0</span></button>
+      <button class="nav-item" data-view="registros"><span class="nav-ico">☰</span>Registros</button>
+      <button class="nav-item" data-view="indicadores"><span class="nav-ico">▤</span>Indicadores</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="conn conn-wait" id="conn">Conectando…</div>
+      <div class="foot-row">
+        <button class="btn btn-ghost btn-sm" id="btnTema" title="Alternar tema claro/escuro">◐ Tema</button>
+        <details class="menu">
+          <summary class="btn btn-ghost btn-sm">⋯ Dados</summary>
+          <div class="menu-pop">
+            <button id="btnRecarregar">Atualizar dados agora</button>
+            <button id="btnBackup">Baixar cópia dos dados (.json)</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="demo-banner" role="note"><strong>Demonstração.</strong> Todos que têm o link veem e editam os mesmos dados. Use apenas dados fictícios. Não registre dados reais de pacientes.</div>
+    <!-- EM ANDAMENTO -->
+    <section class="view active" id="view-andamento">
+      <header class="view-head">
+        <div>
+          <h1>Em andamento</h1>
+          <p class="muted">Pacientes admitidos aguardando atendimento médico. O tempo é contado automaticamente desde a admissão.</p>
+        </div>
+      </header>
+      <div class="cards-grid" id="listaAndamento"></div>
+      <div class="empty" id="emptyAndamento" hidden>
+        <div class="empty-ico">✓</div>
+        <p>Nenhum paciente aguardando atendimento.</p>
+        <p class="muted">Ao registrar a hora de admissão sem hora de atendimento, o paciente aparece aqui com o cronômetro.</p>
+      </div>
+      <details class="card meta-card">
+        <summary>Tempos-alvo por classificação de risco</summary>
+        <p class="muted small">Usados para sinalizar o cronômetro. Referência: Protocolo de Manchester — ajuste se o serviço adotar outra meta.</p>
+        <div class="metas" id="metasEditor"></div>
+      </details>
+    </section>
+
+    <!-- REGISTROS -->
+    <section class="view" id="view-registros">
+      <header class="view-head">
+        <div>
+          <h1>Registros</h1>
+          <p class="muted"><span id="contRegistros">0</span> registros</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="btnCsvRegistros">⇩ Exportar planilha (CSV)</button>
+        </div>
+      </header>
+      <div class="toolbar">
+        <input type="search" id="busca" class="input grow" placeholder="Buscar por identificação, unidade, hipótese…">
+        <input type="date" id="regDe" class="input input-date" title="De">
+        <input type="date" id="regAte" class="input input-date" title="Até">
+        <select id="regStatus" class="input"><option value="">Todos os status</option></select>
+      </div>
+      <div class="table-wrap card">
+        <table class="table" id="tabela">
+          <thead><tr>
+            <th>Nº</th><th>Data</th><th>Identificação</th><th>Origem → Receptora</th><th>Grupo</th><th>Classif.</th><th>Status</th><th class="num">Admissão → Atend.</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty small" id="emptyTabela" hidden><p class="muted">Nenhum registro encontrado com esses filtros.</p></div>
+      </div>
+    </section>
+
+    <!-- INDICADORES -->
+    <section class="view" id="view-indicadores">
+      <header class="view-head">
+        <div>
+          <h1>Indicadores</h1>
+          <p class="muted" id="periodoLabel">—</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="btnCsvInd">⇩ Dados (CSV)</button>
+          <button class="btn btn-ghost" id="btnPdf">⎙ Relatório (PDF)</button>
+        </div>
+      </header>
+      <div class="filters card">
+        <div class="seg" id="presets">
+          <button data-p="7">7 dias</button>
+          <button data-p="30">30 dias</button>
+          <button data-p="mes">Este mês</button>
+          <button data-p="tudo" class="on">Tudo</button>
+        </div>
+        <label class="f">De <input type="date" id="fDe" class="input input-date"></label>
+        <label class="f">Até <input type="date" id="fAte" class="input input-date"></label>
+        <select id="fOrigem" class="input"><option value="">Todas as origens</option></select>
+        <select id="fReceptora" class="input"><option value="">Todas as receptoras</option></select>
+        <select id="fGrupo" class="input"><option value="">Todos os grupos</option></select>
+        <button class="btn btn-ghost btn-sm" id="fLimpar">Limpar filtros</button>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="charts">
+        <div class="card chart-card wide">
+          <div class="chart-head"><h3>Solicitações por dia</h3><button class="icon-btn" data-png="cDia" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box"><canvas id="cDia"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Tempo admissão → atendimento <small>mediana em minutos, por classificação</small></h3><button class="icon-btn" data-png="cClass" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box"><canvas id="cClass"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Status</h3><button class="icon-btn" data-png="cStatus" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box"><canvas id="cStatus"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Unidade receptora</h3><button class="icon-btn" data-png="cReceptora" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box"><canvas id="cReceptora"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><h3>Grupo de atendimento</h3><button class="icon-btn" data-png="cGrupo" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box"><canvas id="cGrupo"></canvas></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="chart-head"><h3>Unidade de origem</h3><button class="icon-btn" data-png="cOrigem" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box tall"><canvas id="cOrigem"></canvas></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="chart-head"><h3>Hipótese diagnóstica</h3><button class="icon-btn" data-png="cHipotese" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box tall"><canvas id="cHipotese"></canvas></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="chart-head"><h3>Qualidade do encaminhamento (APS) <small>% de respostas</small></h3><button class="icon-btn" data-png="cQualidade" title="Baixar imagem (PNG)">⇩</button></div>
+          <div class="chart-box"><canvas id="cQualidade"></canvas></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- FORMULÁRIO (painel lateral) -->
+<div class="drawer-backdrop" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <form id="form" autocomplete="off" novalidate>
+    <header class="drawer-head">
+      <div>
+        <h2 id="formTitulo">Novo registro</h2>
+        <p class="muted small" id="formSub">Preencha com as informações do grupo de WhatsApp.</p>
+      </div>
+      <button type="button" class="icon-btn" id="btnFechar" title="Fechar">✕</button>
+    </header>
+
+    <div class="drawer-body">
+      <div class="timer-panel" id="timerPanel">
+        <div class="timer-col">
+          <span class="lbl">Hora da admissão</span>
+          <input type="datetime-local" name="admissao" class="input">
+          <button type="button" class="btn btn-sm btn-soft" data-agora="admissao">Registrar agora</button>
+        </div>
+        <div class="timer-mid">
+          <span class="lbl">Tempo até o atendimento</span>
+          <div class="timer-val" id="timerVal">—</div>
+          <div class="timer-hint" id="timerHint">Calculado automaticamente</div>
+        </div>
+        <div class="timer-col">
+          <span class="lbl">Hora do atendimento médico</span>
+          <input type="datetime-local" name="atendimento" class="input">
+          <button type="button" class="btn btn-sm btn-soft" data-agora="atendimento">Registrar agora</button>
+        </div>
+      </div>
+
+      <fieldset class="sec">
+        <legend>Solicitação</legend>
+        <div class="grid g3">
+          <label>Data<input type="date" name="data" class="input" required></label>
+          <label>Hora da solicitação<input type="time" name="horaSolicitacao" class="input"></label>
+          <label>Identificação (CPF/SES/CNS)<input name="identificacao" class="input" required></label>
+          <label class="span2">Unidade de origem<select name="unidadeOrigem" class="input" data-list="unidadeOrigem"></select></label>
+          <label>Unidade receptora<select name="unidadeReceptora" class="input" data-list="unidadeReceptora"></select></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Paciente</legend>
+        <div class="grid g3">
+          <label>Faixa etária<select name="faixaEtaria" class="input" data-list="faixaEtaria"></select></label>
+          <label>Idade<input name="idade" class="input" placeholder="ex.: 45a, 2a6m, 11m"></label>
+          <label>Data de nascimento<input type="date" name="dn" class="input"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Quadro clínico</legend>
+        <div class="grid g2">
+          <label>Grupo de atendimento<select name="grupo" class="input" data-list="grupo"></select></label>
+          <label>Hipótese diagnóstica<select name="hipotese" class="input" data-list="hipotese"></select></label>
+          <label class="span2">Dados extras<input name="dadosExtras" class="input"></label>
+        </div>
+        <div class="field">
+          <span class="lbl">Classificação de risco</span>
+          <div class="chips" data-chips="classificacao"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Transporte e desfecho</legend>
+        <div class="field"><span class="lbl">Meio de transporte</span><div class="chips" data-chips="transporte"></div></div>
+        <div class="field"><span class="lbl">Situação NARP</span><div class="chips" data-chips="situacaoNarp"></div></div>
+        <div class="field"><span class="lbl">Status</span><div class="chips" data-chips="status"></div></div>
+        <label>Observação de acesso<input name="obsAcesso" class="input"></label>
+        <label class="check"><input type="checkbox" name="buscaAtiva"> Busca ativa</label>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Qualidade do encaminhamento (APS)</legend>
+        <div class="field"><span class="lbl">Ciência / aceite da porta de urgência</span><div class="chips" data-chips="cienciaPorta"></div></div>
+        <div class="field"><span class="lbl">Preenchimento completo do encaminhamento com sinais vitais (mín. 3 SSVV)</span><div class="chips" data-chips="preenchimentoCompleto"></div></div>
+        <div class="field"><span class="lbl">Há registro no e-SUS do atendimento</span><div class="chips" data-chips="registroEsus"></div></div>
+        <div class="field"><span class="lbl">Atendimento na APS realizado por</span><div class="chips" data-chips="atendimentoApsPor"></div></div>
+        <div class="field"><span class="lbl">Foi realizado algum manejo (prescrição) na UBS</span><div class="chips" data-chips="manejoUbs"></div></div>
+        <label class="check"><input type="checkbox" name="faltaMedico"> Registro de "falta de médico na unidade"</label>
+        <label class="check"><input type="checkbox" name="casoGraveSemCompart"> Caso grave — ausência de compartilhamento com o médico</label>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Observação</legend>
+        <textarea name="observacao" class="input" rows="3"></textarea>
+      </fieldset>
+    </div>
+
+    <footer class="drawer-foot">
+      <button type="button" class="btn btn-danger-ghost" id="btnExcluir" hidden>Excluir</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" id="btnCancelar">Cancelar</button>
+      <button type="submit" class="btn btn-primary">Salvar</button>
+    </footer>
+  </form>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
