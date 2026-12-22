@@ -105,6 +105,14 @@ legend{font-weight:700;font-size:15px;padding:0 6px;margin-left:-6px;color:var(-
 .ck{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer;font-size:15px}
 .ck input{width:20px;height:20px;accent-color:var(--blue);flex:none}
 .confirm{background:var(--red-s);border-radius:10px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.who{display:flex;gap:8px;align-items:center}
+.ini{width:40px;height:40px;border-radius:50%;background:var(--blue-s);color:var(--blue);font-weight:800;display:grid;place-items:center;font-size:14px}
+.sig{font-size:13px;color:var(--mute)}
+.sigb{font-size:12px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:6px;padding:1px 6px}
+.login{position:fixed;inset:0;background:var(--bg);z-index:50;display:grid;place-items:center;padding:20px}
+.login .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 28px;max-width:420px;width:100%;text-align:center}
+.login h1{margin:0 0 6px;font-size:26px;font-weight:800}
+.login p{color:var(--mute);margin:0 0 20px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:10px;z-index:30;font-weight:600;font-size:15px}
 /* painel */
 .filters{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}
@@ -153,6 +161,7 @@ th{color:var(--mute);font-weight:600}
     <button role="tab" id="tab-pai" aria-selected="false">Painel</button>
   </nav>
   <button class="btn pri" id="novo">+ Nova transferência</button>
+  <span class="who" id="who" hidden><span class="ini" id="whoini"></span><button class="btn sm" id="sair">Sair</button></span>
 </div></header>
 
 <main>
@@ -195,7 +204,7 @@ th{color:var(--mute);font-weight:600}
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dtitle">
-  <div class="dh"><h2 id="dtitle">Nova transferência</h2><button class="btn sm" id="fechar">Fechar</button></div>
+  <div class="dh"><div style="margin-inline-end:auto"><h2 id="dtitle">Nova transferência</h2><div class="sig" id="dsig"></div></div><button class="btn sm" id="fechar">Fechar</button></div>
   <form class="db" id="form" autocomplete="off">
     <div class="clock">
       <div><div class="k">Admissão → atendimento médico</div><div class="v" id="ck1">—</div></div>
@@ -253,6 +262,12 @@ th{color:var(--mute);font-weight:600}
 <datalist id="l-origem"></datalist>
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" hidden></div>
+<div class="login" id="login"><div class="box">
+  <h1>Transferência de cuidados</h1>
+  <p>HRGu · tempo da admissão ao atendimento médico</p>
+  <button class="btn pri" id="entrar" type="button" style="width:100%">Entrar com Google</button>
+  <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
+</div></div>
 
 <script>
 {
@@ -317,7 +332,8 @@ const MAP={data:'data',hSol:'hora_solicitacao',ident:'identificacao',origem:'uni
  admissao:'admissao',classif:'classificacao',atendimento:'atendimento',obsAcesso:'obs_acesso',buscaAtiva:'busca_ativa',ciencia:'ciencia_porta',
  ssvv:'preenchimento_completo',esus:'registro_esus',apsPor:'atendimento_aps_por',manejo:'manejo_ubs',faltaMedico:'falta_medico',
  gravesSemComp:'caso_grave_sem_compart',obs:'observacao'};
-const fromRow=row=>{const r={id:row.id,n:row.n,criadoEm:(row.created_at||'').slice(0,19)};
+const fromRow=row=>{const r={id:row.id,n:row.n,criadoEm:row.created_at?localISO(new Date(row.created_at)):'',alteradoEm:row.updated_at?localISO(new Date(row.updated_at)):'',
+  criadoPor:row.criado_por||'',criadoPorNome:row.criado_por_nome||'',alteradoPor:row.alterado_por||'',alteradoPorNome:row.alterado_por_nome||''};
   for(const [k,c] of Object.entries(MAP)){let v=row[c];if(BOOL.includes(k))v=!!v;else if(v==null)v='';else if(k==='admissao'||k==='atendimento')v=String(v).slice(0,16);r[k]=v}
   return r};
 const toRow=o=>{const row={};for(const [k,c] of Object.entries(MAP)){if(!(k in o))continue;const v=o[k];row[c]=BOOL.includes(k)?!!v:(v===''||v==null?null:v)}return row};
@@ -329,15 +345,33 @@ async function loadAll(){
   if(error){note('Não foi possível acessar o banco de dados agora. Tente abrir o app novamente mais tarde.');console.error(error);return}
   note('');setRows(data.map(fromRow));
 }
-(async()=>{
+/* ---------- login (Google via Supabase Auth) ---------- */
+let user=null,started=false;
+const userName=u=>u?.user_metadata?.full_name||u?.user_metadata?.name||u?.email||'';
+const initials=n=>String(n).trim().split(/\s+/).filter(p=>p&&!['da','de','do','das','dos','e'].includes(p.toLowerCase())).map(p=>p[0]).join('').toUpperCase();
+function showAuth(u){
+  user=u;$('login').hidden=!!u;$('who').hidden=!u;
+  if(u){$('whoini').textContent=initials(userName(u));$('whoini').title=userName(u)+' · '+(u.email||'');if(!started){started=true;startData()}}
+}
+$('entrar').onclick=async()=>{$('loginmsg').textContent='Abrindo o Google…';
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(error)$('loginmsg').textContent='Não foi possível entrar: '+error.message};
+$('sair').onclick=async()=>{await sb.auth.signOut();location.reload()};
+if(sb){sb.auth.getSession().then(({data})=>showAuth(data.session?.user||null));
+  sb.auth.onAuthStateChange((_e,s)=>showAuth(s?.user||null));}
+else note('Configuração do banco ausente (config.js).');
+
+async function startData(){
+  const {data:aut}=await sb.from('usuarios_autorizados').select('email').maybeSingle();
+  if(!aut){$('login').hidden=false;$('entrar').hidden=true;
+    $('loginmsg').innerHTML=`A conta <b>${esc(user.email||'')}</b> não tem autorização para usar o app. Peça a inclusão ao responsável. <br><br><button class="btn sm" type="button" onclick="document.getElementById('sair').click()">Entrar com outra conta</button>`;return}
   const to=setTimeout(()=>{if(!ready)note('Ainda conectando ao banco de dados… os registros aparecerão assim que ele responder.')},10000);
   await loadAll();clearTimeout(to);
-  if(!sb)return;
   sb.channel('registros').on('postgres_changes',{event:'*',schema:'public',table:'registros'},p=>{
     if(p.eventType==='DELETE')setRows(rows.filter(r=>r.id!==p.old.id));else upsertLocal(fromRow(p.new));
   }).subscribe();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});
-})();
+}
 
 async function persist(id,obj){
   const q=id==='new'?sb.from('registros').insert(toRow(obj)):sb.from('registros').update(toRow(obj)).eq('id',id);
@@ -386,7 +420,7 @@ function rowHTML(r){
    <span class="n">${numIdx.get(r.id)||''}</span>
    <span><span class="t">${fmtDate(r.data)} · ${esc(r.hSol||'--:--')}</span><span class="m">${esc(r.ident||'sem identificação')} · ${esc(r.faixa||'')} ${esc(r.idade||'')}</span></span>
    <span class="c3"><span class="route t"><span>${esc((r.origem||'—').split(' - ')[0])}</span><i>→</i><span>${esc(r.receptora||'—')}</span></span><span class="m">${esc(r.hipotese||'')}${r.extras?' · '+esc(r.extras):''}</span></span>
-   <span class="c4 route">${cl}${st}</span>
+   <span class="c4 route">${cl}${st}${r.alteradoPor?`<span class="sigb" title="${esc('Incluído por '+(r.criadoPorNome||'—')+(r.alteradoPorNome&&r.alteradoEm!==r.criadoEm?' · alterado por '+r.alteradoPorNome:''))}">${esc(r.alteradoPor)}</span>`:''}</span>
    ${timerCell(r)}</button>`;
 }
 function matchF(r){
@@ -434,6 +468,9 @@ function openForm(id,draft){
   if(id&&id!=='new'&&!r)return;
   fillForm(draft||r||{data:today(),hSol:localISO(new Date()).slice(11)});
   $('dtitle').textContent=r?`Transferência nº ${numIdx.get(r.id)||''}`:'Nova transferência';
+  $('dsig').innerHTML=r?[r.criadoPor&&`Incluído por <b>${esc(r.criadoPor)}</b> (${esc(r.criadoPorNome)}) em ${esc(fmtBR(r.criadoEm))}`,
+    r.alteradoPor&&r.alteradoEm!==r.criadoEm&&`alterado por <b>${esc(r.alteradoPor)}</b> (${esc(r.alteradoPorNome)}) em ${esc(fmtBR(r.alteradoEm))}`].filter(Boolean).join(' · ')||'Sem assinatura (registro anterior ao login)'
+    :`Será assinado por <b>${esc(initials(userName(user)))}</b> (${esc(userName(user))})`;
   $('delwrap').innerHTML=r?'<button class="btn sm danger" id="excluir" type="button">Excluir</button>':'';
   $('scrim').hidden=$('drawer').hidden=false;updClock();
   setTimeout(()=>(r?$('status_'):$('ident')).focus(),50);
@@ -479,7 +516,7 @@ $('salvar').onclick=async()=>{
 };
 
 /* ---------- excel ---------- */
-const COLS=[['n°',r=>numIdx.get(r.id)],['mês',r=>r.data?+r.data.slice(5,7):''],['DATA','data'],['HORA SOLICITAÇÃO','hSol'],['IDENTIFICAÇÃO(CPF/SES/CNS)','ident'],['UNIDADE DE ORIGEM','origem'],['UNIDADE RECEPTORA','receptora'],['FAIXA ETÁRIA','faixa'],['IDADE','idade'],['DN','dn'],['GRUPO DE ATENDIMENTO','grupo'],['HIPÓTESE DIAGNÓSTICA','hipotese'],['Dados extras','extras'],['MEIO DE TRANSPORTE','transporte'],['SITUAÇÃO NARP','narp'],['STATUS','status'],['HORA  ADMISSÃO','admissao'],['CLASSIFICAÇÃO','classif'],['HORA  ATENDIMENTO MÉDICO','atendimento'],['TEMPO ADMISSÃO → ATENDIMENTO (min)',r=>tPorta(r)??''],['TEMPO SOLICITAÇÃO → ADMISSÃO (min)',r=>tSol(r)??''],['Observação de acesso','obsAcesso'],['BUSCA ATIVA','buscaAtiva'],['CIÊNCIA /ACEITE DA PORTA DE URGENCIA','ciencia'],['Preenchimento completo do encaminhamento com Sinais Vitais ( minímo 3 SSVVs)','ssvv'],['Há registro no ESUS do atendimento','esus'],['Atendimento na APS realizado por','apsPor'],['Foi realizado algum manejo (prescrição) na UBS','manejo'],['REGISTRO DE "FALTA DE MÉDICO NA UNIDADE"','faltaMedico'],['CASOS GRAVES - Ausência de compartilhamento com o médico','gravesSemComp'],['Observação','obs']];
+const COLS=[['n°',r=>numIdx.get(r.id)],['mês',r=>r.data?+r.data.slice(5,7):''],['DATA','data'],['HORA SOLICITAÇÃO','hSol'],['IDENTIFICAÇÃO(CPF/SES/CNS)','ident'],['UNIDADE DE ORIGEM','origem'],['UNIDADE RECEPTORA','receptora'],['FAIXA ETÁRIA','faixa'],['IDADE','idade'],['DN','dn'],['GRUPO DE ATENDIMENTO','grupo'],['HIPÓTESE DIAGNÓSTICA','hipotese'],['Dados extras','extras'],['MEIO DE TRANSPORTE','transporte'],['SITUAÇÃO NARP','narp'],['STATUS','status'],['HORA  ADMISSÃO','admissao'],['CLASSIFICAÇÃO','classif'],['HORA  ATENDIMENTO MÉDICO','atendimento'],['TEMPO ADMISSÃO → ATENDIMENTO (min)',r=>tPorta(r)??''],['TEMPO SOLICITAÇÃO → ADMISSÃO (min)',r=>tSol(r)??''],['Observação de acesso','obsAcesso'],['BUSCA ATIVA','buscaAtiva'],['CIÊNCIA /ACEITE DA PORTA DE URGENCIA','ciencia'],['Preenchimento completo do encaminhamento com Sinais Vitais ( minímo 3 SSVVs)','ssvv'],['Há registro no ESUS do atendimento','esus'],['Atendimento na APS realizado por','apsPor'],['Foi realizado algum manejo (prescrição) na UBS','manejo'],['REGISTRO DE "FALTA DE MÉDICO NA UNIDADE"','faltaMedico'],['CASOS GRAVES - Ausência de compartilhamento com o médico','gravesSemComp'],['Observação','obs'],['INCLUÍDO POR','criadoPor'],['ALTERADO POR','alteradoPor']];
 let xlsxP=null;
 const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)}));
 const fmtBR=s=>{const d=parseL(s);if(!d)return '';return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`+(s.length>10?` ${pad(d.getHours())}:${pad(d.getMinutes())}`:'')};
