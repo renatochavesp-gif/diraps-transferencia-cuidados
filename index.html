@@ -1,264 +1,723 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIRAPS · Transferência de Cuidados</title>
-<link rel="stylesheet" href="styles.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<title>Transferência de cuidados</title>
+<meta name="claude:search" content="Aplicativo para registrar transferências de cuidados de pacientes entre unidades de saúde, com formulário por seções, cronômetro automático da admissão até o atendimento médico e painel de gráficos com filtro por período. Funciona como um registro compartilhado que substitui uma planilha.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#0e1116);--card:light-dark(#ffffff,#161a21);--ink:light-dark(#15181d,#e9ecf1);--mute:light-dark(#5d6573,#9aa3b2);
+--line:light-dark(#e3e6eb,#262c36);--soft:light-dark(#eef1f5,#1d222b);
+--blue:light-dark(#0a5cff,#4d8bff);--blue-s:light-dark(#e6efff,#15264a);
+--amber:light-dark(#b37400,#ffc23d);--amber-s:light-dark(#fff4d6,#3a2c08);
+--red:light-dark(#c8201a,#ff6b63);--red-s:light-dark(#fde8e7,#3d1513);
+--green:light-dark(#00804a,#3fd08a);--green-s:light-dark(#e2f6ec,#0f3324);
+--bar:light-dark(#257de0,#338ced)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hw{max-width:1240px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;margin-inline-end:auto}
+.brand b{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.brand span{font-size:13px;color:var(--mute)}
+nav{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+nav button{border:0;background:none;padding:8px 16px;border-radius:9px;min-height:40px;font-weight:600;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.btn.danger{color:var(--red)}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+.note{font-size:14px;color:var(--mute)}
+.banner{background:var(--amber-s);color:var(--ink);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+[hidden]{display:none!important}
+/* estado do dia */
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.tile{text-align:start;font:inherit;color:inherit}button.tile{cursor:pointer;width:100%;display:block}button.tile:hover{border-color:var(--blue)}
+.tile .k{font-size:14px;color:var(--mute);font-weight:500}
+.tile .v{font-size:36px;font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-top:4px}
+.tile .s{font-size:14px;color:var(--mute)}
+.tile.wait .v{color:var(--amber)}.tile.ba .v{color:var(--blue)}
+.tile .go{font-size:13px;color:var(--blue);font-weight:600;margin-top:6px}
+.dayf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dayf label{font-size:14px;font-weight:600;color:var(--mute)}.dayf input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;min-height:40px;font-size:16px}
+/* barra de ferramentas */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools input[type=search]{flex:1 1 260px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+/* lista */
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:52px minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,1fr) 150px;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);cursor:pointer;background:none;border-inline:0;border-bottom:0;width:100%;text-align:start}
+.row:first-child{border-top:0}
+.row:hover{background:var(--soft)}
+.row .n{font-weight:700;color:var(--mute);font-size:14px}
+.row .t{font-weight:600;display:block}
+.row .m{display:block;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.route{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row .route.t{display:flex}.route i{font-style:normal;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:#9aa3b2}
+.dot.Vermelho{background:#e6261f}.dot.Laranja{background:#f47230}.dot.Amarelo{background:#f2b600}.dot.Verde{background:#00a05a}.dot.Azul{background:#257de0}
+.timer{text-align:end}
+.timer b{font-size:20px;font-weight:800;letter-spacing:-.01em;display:block;line-height:1.2}
+.timer small{font-size:13px;color:var(--mute)}
+.timer.run b{color:var(--amber)}.timer.long b{color:var(--red)}.timer.ok b{color:var(--ink)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.more{display:flex;justify-content:center;padding:12px}
+@media(max-width:600px){.live{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:10px 12px}.tile .v{font-size:26px}.tile .k,.tile .s{font-size:13px;line-height:1.3}}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.row .n{display:none}.row .c3{grid-column:1/-1}.row .c4{grid-column:1}.row .timer{grid-row:1;grid-column:2}}
+/* gaveta do formulário */
+.scrim{position:fixed;inset:0;background:#0007;z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);z-index:21;display:flex;flex-direction:column;box-shadow:-8px 0 30px #0003}
+.dh{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:22px;font-weight:800;margin-inline-end:auto}
+.db{overflow-y:auto;padding:18px 20px 30px;flex:1}
+.df{display:flex;gap:10px;padding:12px 20px;background:var(--card);border-top:1px solid var(--line);flex-wrap:wrap}
+.df .sp{margin-inline-end:auto}
+.clock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.clock .k{font-size:14px;color:var(--mute)}
+.clock .v{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.clock .v.run{color:var(--amber)}.clock .v.long{color:var(--red)}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:6px 18px 18px;margin:0 0 16px}
+legend{font-weight:700;font-size:15px;padding:0 6px;margin-left:-6px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.w2{grid-column:span 2}.f.full{grid-column:1/-1}
+@media(max-width:520px){.f.w2{grid-column:1/-1}}
+.f label{font-size:14px;font-weight:600;color:var(--mute)}
+.f input,.f select,.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
+.f textarea{min-height:70px;resize:vertical}
+.with{display:flex;gap:6px}.with input{flex:1}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:14px}
+.ck{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.confirm{background:var(--red-s);border-radius:10px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:10px;z-index:30;font-weight:600;font-size:15px}
+/* painel */
+.filters{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters .f{flex:1 1 150px}
+.filters .chips{flex-basis:100%}
+.headline{font-size:clamp(24px,3.4vw,36px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:4px 0 18px;max-width:44ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:18px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card.wide{grid-column:1/-1}
+.card{position:relative}.card h3{margin:0 0 2px;font-size:17px;font-weight:700;padding-right:96px}
+.card .xb{position:absolute;top:12px;right:12px}
+.xbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.xcap{font-size:13px;color:var(--mute);margin:12px 0 0}
+.card p.sub{margin:0 0 14px;font-size:14px;color:var(--mute)}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px}
+.hb .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.hb .tr{display:block;height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hb .fl{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.hb .vl{font-weight:700;text-align:end;white-space:nowrap}
+.cols{display:flex;align-items:flex-end;gap:2px;height:200px;border-bottom:1px solid var(--line);position:relative}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default;position:relative}
+.cols .c span{display:block;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.cols .c:hover span{filter:brightness(1.2)}
+.cols .c.zero span{background:var(--line)}
+.xax{display:flex;gap:2px;font-size:12px;color:var(--mute);margin-top:4px}
+.xax span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:6px 10px;border-radius:8px;z-index:40;white-space:nowrap}
+.qual{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.qual .q{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.qual .q b{font-size:28px;font-weight:800;display:block;line-height:1.1}
+.qual .q span{font-size:14px;color:var(--mute)}
+details{margin-top:12px}
+details summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+@media(prefers-reduced-motion:no-preference){.drawer{animation:sl .18s ease-out}@keyframes sl{from{transform:translateX(40px);opacity:.6}}}
+</style>
 </head>
 <body>
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">TC</div>
-      <div>
-        <div class="brand-title">Transferência de Cuidados</div>
-        <div class="brand-sub">DIRAPS · HRGu</div>
-      </div>
+<header><div class="hw">
+  <div class="brand"><b>Transferência de cuidados</b><span>HRGu · tempo da admissão ao atendimento médico</span></div>
+  <nav role="tablist">
+    <button role="tab" id="tab-reg" aria-selected="true">Registros</button>
+    <button role="tab" id="tab-pai" aria-selected="false">Painel</button>
+  </nav>
+  <button class="btn pri" id="novo">+ Nova transferência</button>
+</div></header>
+
+<main>
+  <div class="banner"><b>Demonstração.</b> Todos que têm o link veem e editam os mesmos dados. Use apenas dados fictícios. Não registre dados reais de pacientes.</div>
+  <div class="banner" id="status" hidden></div>
+
+  <section id="v-reg">
+    <div class="live" id="live"></div>
+    <div class="tools">
+      <input type="search" id="busca" placeholder="Buscar por identificação, unidade, hipótese…" aria-label="Buscar">
+      <div class="chips" id="fstatus"></div>
+      <div class="dayf"><label for="fdia">Dia</label><input type="date" id="fdia" aria-label="Filtrar por dia"><button class="chip" type="button" id="fhoje" aria-pressed="false">Hoje</button><button class="btn sm" type="button" id="flimpa" hidden>Todos os dias</button></div>
     </div>
-    <button class="btn btn-primary btn-block" id="btnNovo">＋ Novo registro</button>
-    <nav class="nav">
-      <button class="nav-item active" data-view="andamento"><span class="nav-ico">⏱</span>Em andamento <span class="nav-badge" id="badgeAndamento">0</span></button>
-      <button class="nav-item" data-view="registros"><span class="nav-ico">☰</span>Registros</button>
-      <button class="nav-item" data-view="indicadores"><span class="nav-ico">▤</span>Indicadores</button>
-    </nav>
-    <div class="sidebar-foot">
-      <div class="conn conn-wait" id="conn">Conectando…</div>
-      <div class="foot-row">
-        <button class="btn btn-ghost btn-sm" id="btnTema" title="Alternar tema claro/escuro">◐ Tema</button>
-        <details class="menu">
-          <summary class="btn btn-ghost btn-sm">⋯ Dados</summary>
-          <div class="menu-pop">
-            <button id="btnRecarregar">Atualizar dados agora</button>
-            <button id="btnBackup">Baixar cópia dos dados (.json)</button>
-          </div>
-        </details>
-      </div>
+    <p class="note" id="lcount" style="margin:-4px 0 10px"></p>
+    <div class="list" id="lista"><div class="empty">Carregando registros…</div></div>
+    <div class="more" id="mais" hidden><button class="btn sm" id="maisbtn">Mostrar mais</button></div>
+    <div class="tools" style="margin-top:16px">
+      <button class="btn sm" id="exp">Exportar Excel</button>
+      <label class="btn sm" for="imp">Importar planilha</label>
+      <input type="file" id="imp" accept=".xlsx,.xls" hidden>
+      <span class="note" id="impnote"></span>
     </div>
-  </aside>
+  </section>
 
-  <main class="main">
-    <div class="demo-banner" role="note"><strong>Demonstração.</strong> Todos que têm o link veem e editam os mesmos dados. Use apenas dados fictícios. Não registre dados reais de pacientes.</div>
-    <!-- EM ANDAMENTO -->
-    <section class="view active" id="view-andamento">
-      <header class="view-head">
-        <div>
-          <h1>Em andamento</h1>
-          <p class="muted">Pacientes admitidos com atendimento médico pendente. O tempo até o atendimento é calculado automaticamente quando a hora do atendimento é registrada.</p>
-        </div>
-      </header>
-      <div class="cards-grid" id="listaAndamento"></div>
-      <div class="empty" id="emptyAndamento" hidden>
-        <div class="empty-ico">✓</div>
-        <p>Nenhum paciente aguardando atendimento.</p>
-        <p class="muted">Ao registrar a hora de admissão sem hora de atendimento, o paciente aparece aqui como pendente.</p>
-      </div>
-      <details class="card meta-card">
-        <summary>Tempos-alvo por classificação de risco</summary>
-        <p class="muted small">Usados para indicar se o tempo final ficou dentro ou acima da meta. Referência: Protocolo de Manchester — ajuste se o serviço adotar outra meta.</p>
-        <div class="metas" id="metasEditor"></div>
-      </details>
-    </section>
+  <section id="v-pai" hidden>
+    <div class="filters">
+      <div class="chips" id="presets"></div>
+      <div class="f"><label for="pde">De</label><input type="date" id="pde"></div>
+      <div class="f"><label for="pate">Até</label><input type="date" id="pate"></div>
+      <div class="f"><label for="prec">Unidade receptora</label><select id="prec"></select></div>
+      <div class="f"><label for="pori">Unidade de origem</label><select id="pori"></select></div>
+      <div class="f"><label for="pcla">Classificação</label><select id="pcla"></select></div>
+    </div>
+    <div class="xbar"><button class="btn sm" id="xpdf">Exportar painel em PDF</button><button class="btn sm" id="xxls">Dados dos gráficos em Excel</button><span class="note" id="xnote"></span></div>
+    <div id="xtop"><h2 class="headline" id="hl"></h2><p class="note" id="fsum" style="margin:-10px 0 16px"></p>
+    <div class="kpis" id="kpis"></div></div>
+    <div class="charts" id="charts"></div>
+  </section>
+</main>
 
-    <!-- REGISTROS -->
-    <section class="view" id="view-registros">
-      <header class="view-head">
-        <div>
-          <h1>Registros</h1>
-          <p class="muted"><span id="contRegistros">0</span> registros</p>
-        </div>
-        <div class="head-actions">
-          <button class="btn btn-ghost" id="btnCsvRegistros">⇩ Exportar planilha (CSV)</button>
-        </div>
-      </header>
-      <div class="toolbar">
-        <input type="search" id="busca" class="input grow" placeholder="Buscar por identificação, unidade, hipótese…">
-        <input type="date" id="regDe" class="input input-date" title="De">
-        <input type="date" id="regAte" class="input input-date" title="Até">
-        <select id="regStatus" class="input"><option value="">Todos os status</option></select>
-      </div>
-      <div class="table-wrap card">
-        <table class="table" id="tabela">
-          <thead><tr>
-            <th>Nº</th><th>Data</th><th>Identificação</th><th>Origem → Receptora</th><th>Grupo</th><th>Classif.</th><th>Status</th><th class="num">Admissão → Atend.</th>
-          </tr></thead>
-          <tbody></tbody>
-        </table>
-        <div class="empty small" id="emptyTabela" hidden><p class="muted">Nenhum registro encontrado com esses filtros.</p></div>
-      </div>
-    </section>
-
-    <!-- INDICADORES -->
-    <section class="view" id="view-indicadores">
-      <header class="view-head">
-        <div>
-          <h1>Indicadores</h1>
-          <p class="muted" id="periodoLabel">—</p>
-        </div>
-        <div class="head-actions">
-          <button class="btn btn-ghost" id="btnCsvInd">⇩ Dados (CSV)</button>
-          <button class="btn btn-ghost" id="btnPdf">⎙ Relatório (PDF)</button>
-        </div>
-      </header>
-      <div class="filters card">
-        <div class="seg" id="presets">
-          <button data-p="7">7 dias</button>
-          <button data-p="30">30 dias</button>
-          <button data-p="mes">Este mês</button>
-          <button data-p="tudo" class="on">Tudo</button>
-        </div>
-        <label class="f">De <input type="date" id="fDe" class="input input-date"></label>
-        <label class="f">Até <input type="date" id="fAte" class="input input-date"></label>
-        <select id="fOrigem" class="input"><option value="">Todas as origens</option></select>
-        <select id="fReceptora" class="input"><option value="">Todas as receptoras</option></select>
-        <select id="fGrupo" class="input"><option value="">Todos os grupos</option></select>
-        <button class="btn btn-ghost btn-sm" id="fLimpar">Limpar filtros</button>
-      </div>
-
-      <div class="kpis" id="kpis"></div>
-
-      <div class="charts">
-        <div class="card chart-card wide">
-          <div class="chart-head"><h3>Solicitações por dia</h3><button class="icon-btn" data-png="cDia" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box"><canvas id="cDia"></canvas></div>
-        </div>
-        <div class="card chart-card">
-          <div class="chart-head"><h3>Tempo admissão → atendimento <small>mediana em minutos, por classificação</small></h3><button class="icon-btn" data-png="cClass" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box"><canvas id="cClass"></canvas></div>
-        </div>
-        <div class="card chart-card">
-          <div class="chart-head"><h3>Status</h3><button class="icon-btn" data-png="cStatus" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box"><canvas id="cStatus"></canvas></div>
-        </div>
-        <div class="card chart-card">
-          <div class="chart-head"><h3>Unidade receptora</h3><button class="icon-btn" data-png="cReceptora" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box"><canvas id="cReceptora"></canvas></div>
-        </div>
-        <div class="card chart-card">
-          <div class="chart-head"><h3>Grupo de atendimento</h3><button class="icon-btn" data-png="cGrupo" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box"><canvas id="cGrupo"></canvas></div>
-        </div>
-        <div class="card chart-card wide">
-          <div class="chart-head"><h3>Unidade de origem</h3><button class="icon-btn" data-png="cOrigem" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box tall"><canvas id="cOrigem"></canvas></div>
-        </div>
-        <div class="card chart-card wide">
-          <div class="chart-head"><h3>Hipótese diagnóstica</h3><button class="icon-btn" data-png="cHipotese" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box tall"><canvas id="cHipotese"></canvas></div>
-        </div>
-        <div class="card chart-card wide">
-          <div class="chart-head"><h3>Qualidade do encaminhamento (APS) <small>% de respostas</small></h3><button class="icon-btn" data-png="cQualidade" title="Baixar imagem (PNG)">⇩</button></div>
-          <div class="chart-box"><canvas id="cQualidade"></canvas></div>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<!-- FORMULÁRIO (painel lateral) -->
-<div class="drawer-backdrop" id="drawerBg" hidden></div>
-<aside class="drawer" id="drawer" aria-hidden="true">
-  <form id="form" autocomplete="off" novalidate>
-    <header class="drawer-head">
-      <div>
-        <h2 id="formTitulo">Novo registro</h2>
-        <p class="muted small" id="formSub">Preencha com as informações do grupo de WhatsApp.</p>
-      </div>
-      <button type="button" class="icon-btn" id="btnFechar" title="Fechar">✕</button>
-    </header>
-
-    <div class="drawer-body">
-      <div class="timer-panel" id="timerPanel">
-        <div class="timer-col">
-          <span class="lbl">Hora da admissão</span>
-          <input type="datetime-local" name="admissao" class="input">
-          <button type="button" class="btn btn-sm btn-soft" data-agora="admissao">Registrar agora</button>
-        </div>
-        <div class="timer-mid">
-          <span class="lbl">Tempo até o atendimento</span>
-          <div class="timer-val" id="timerVal">—</div>
-          <div class="timer-hint" id="timerHint">Calculado automaticamente</div>
-        </div>
-        <div class="timer-col">
-          <span class="lbl">Hora do atendimento médico</span>
-          <input type="datetime-local" name="atendimento" class="input">
-          <button type="button" class="btn btn-sm btn-soft" data-agora="atendimento">Registrar agora</button>
-        </div>
-      </div>
-
-      <fieldset class="sec">
-        <legend>Solicitação</legend>
-        <div class="grid g3">
-          <label>Data<input type="date" name="data" class="input" required></label>
-          <label>Hora da solicitação<input type="time" name="horaSolicitacao" class="input"></label>
-          <label>Identificação (CPF/SES/CNS)<input name="identificacao" class="input" required></label>
-          <label class="span2">Unidade de origem<select name="unidadeOrigem" class="input" data-list="unidadeOrigem"></select></label>
-          <label>Unidade receptora<select name="unidadeReceptora" class="input" data-list="unidadeReceptora"></select></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="sec">
-        <legend>Paciente</legend>
-        <div class="grid g3">
-          <label>Faixa etária<select name="faixaEtaria" class="input" data-list="faixaEtaria"></select></label>
-          <label>Idade<input name="idade" class="input" placeholder="ex.: 45a, 2a6m, 11m"></label>
-          <label>Data de nascimento<input type="date" name="dn" class="input"></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="sec">
-        <legend>Quadro clínico</legend>
-        <div class="grid g2">
-          <label>Grupo de atendimento<select name="grupo" class="input" data-list="grupo"></select></label>
-          <label>Hipótese diagnóstica<select name="hipotese" class="input" data-list="hipotese"></select></label>
-          <label class="span2">Dados extras<input name="dadosExtras" class="input"></label>
-        </div>
-        <div class="field">
-          <span class="lbl">Classificação de risco</span>
-          <div class="chips" data-chips="classificacao"></div>
-        </div>
-      </fieldset>
-
-      <fieldset class="sec">
-        <legend>Transporte e desfecho</legend>
-        <div class="field"><span class="lbl">Meio de transporte</span><div class="chips" data-chips="transporte"></div></div>
-        <div class="field"><span class="lbl">Situação NARP</span><div class="chips" data-chips="situacaoNarp"></div></div>
-        <div class="field"><span class="lbl">Status</span><div class="chips" data-chips="status"></div></div>
-        <label>Observação de acesso<input name="obsAcesso" class="input"></label>
-        <label class="check"><input type="checkbox" name="buscaAtiva"> Busca ativa</label>
-      </fieldset>
-
-      <fieldset class="sec">
-        <legend>Qualidade do encaminhamento (APS)</legend>
-        <div class="field"><span class="lbl">Ciência / aceite da porta de urgência</span><div class="chips" data-chips="cienciaPorta"></div></div>
-        <div class="field"><span class="lbl">Preenchimento completo do encaminhamento com sinais vitais (mín. 3 SSVV)</span><div class="chips" data-chips="preenchimentoCompleto"></div></div>
-        <div class="field"><span class="lbl">Há registro no e-SUS do atendimento</span><div class="chips" data-chips="registroEsus"></div></div>
-        <div class="field"><span class="lbl">Atendimento na APS realizado por</span><div class="chips" data-chips="atendimentoApsPor"></div></div>
-        <div class="field"><span class="lbl">Foi realizado algum manejo (prescrição) na UBS</span><div class="chips" data-chips="manejoUbs"></div></div>
-        <label class="check"><input type="checkbox" name="faltaMedico"> Registro de "falta de médico na unidade"</label>
-        <label class="check"><input type="checkbox" name="casoGraveSemCompart"> Caso grave — ausência de compartilhamento com o médico</label>
-      </fieldset>
-
-      <fieldset class="sec">
-        <legend>Observação</legend>
-        <textarea name="observacao" class="input" rows="3"></textarea>
-      </fieldset>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dtitle">
+  <div class="dh"><h2 id="dtitle">Nova transferência</h2><button class="btn sm" id="fechar">Fechar</button></div>
+  <form class="db" id="form" autocomplete="off">
+    <div class="clock">
+      <div><div class="k">Admissão → atendimento médico</div><div class="v" id="ck1">—</div></div>
+      <div><div class="k">Solicitação → admissão</div><div class="v" id="ck2">—</div></div>
     </div>
 
-    <footer class="drawer-foot">
-      <button type="button" class="btn btn-danger-ghost" id="btnExcluir" hidden>Excluir</button>
-      <span class="spacer"></span>
-      <button type="button" class="btn btn-ghost" id="btnCancelar">Cancelar</button>
-      <button type="submit" class="btn btn-primary">Salvar</button>
-    </footer>
+    <fieldset><legend>Solicitação</legend><div class="grid">
+      <div class="f"><label for="data">Data</label><input type="date" id="data" required></div>
+      <div class="f"><label for="hSol">Hora da solicitação</label><input type="time" id="hSol"></div>
+      <div class="f"><label for="ident">Identificação (CPF/SES/CNS)</label><input id="ident" inputmode="numeric"></div>
+      <div class="f w2"><label for="origem">Unidade de origem</label><input id="origem" list="l-origem"></div>
+      <div class="f"><label for="receptora">Unidade receptora</label><select id="receptora"></select></div>
+    </div></fieldset>
+
+    <fieldset><legend>Paciente e caso</legend><div class="grid">
+      <div class="f"><label for="faixa">Faixa etária</label><select id="faixa"></select></div>
+      <div class="f"><label for="idade">Idade</label><input id="idade" placeholder="ex.: 45a, 2a6m"></div>
+      <div class="f"><label for="dn">Data de nascimento</label><input type="date" id="dn"></div>
+      <div class="f"><label for="grupo">Grupo de atendimento</label><select id="grupo"></select></div>
+      <div class="f w2"><label for="hipotese">Hipótese diagnóstica</label><select id="hipotese"></select></div>
+      <div class="f full"><label for="extras">Dados extras</label><input id="extras"></div>
+      <div class="f"><label for="transporte">Meio de transporte</label><select id="transporte"></select></div>
+      <div class="f"><label for="narp">Situação NARP</label><select id="narp"></select></div>
+    </div></fieldset>
+
+    <fieldset><legend>Chegada e atendimento na porta</legend><div class="grid">
+      <div class="f"><label for="status_">Status</label><select id="status_"></select></div>
+      <div class="f"><label for="classif">Classificação de risco</label><select id="classif"></select></div>
+      <div class="f w2"><label for="admissao">Hora da admissão</label><div class="with"><input type="datetime-local" id="admissao"><button type="button" class="btn sm" data-now="admissao">Agora</button></div></div>
+      <div class="f w2"><label for="atendimento">Hora do atendimento médico</label><div class="with"><input type="datetime-local" id="atendimento"><button type="button" class="btn sm" data-now="atendimento">Agora</button></div></div>
+      <div class="f full"><label for="obsAcesso">Observação de acesso</label><input id="obsAcesso"></div>
+    </div></fieldset>
+
+    <fieldset><legend>Qualidade do encaminhamento (APS)</legend><div class="grid">
+      <div class="f"><label for="ciencia">Ciência/aceite da porta de urgência</label><select id="ciencia"></select></div>
+      <div class="f"><label for="ssvv">Encaminhamento completo com sinais vitais (mín. 3)</label><select id="ssvv"></select></div>
+      <div class="f"><label for="esus">Há registro no e-SUS do atendimento</label><select id="esus"></select></div>
+      <div class="f"><label for="apsPor">Atendimento na APS realizado por</label><select id="apsPor"></select></div>
+      <div class="f"><label for="manejo">Foi realizado manejo (prescrição) na UBS</label><select id="manejo"></select></div>
+    </div>
+    <div class="checks">
+      <label class="ck"><input type="checkbox" id="buscaAtiva"> Busca ativa</label>
+      <label class="ck"><input type="checkbox" id="faltaMedico"> Registro de "falta de médico na unidade"</label>
+      <label class="ck"><input type="checkbox" id="gravesSemComp"> Caso grave sem compartilhamento com o médico</label>
+    </div>
+    <div class="grid" style="margin-top:14px"><div class="f full"><label for="obs">Observação</label><textarea id="obs"></textarea></div></div>
+    </fieldset>
   </form>
+  <div class="df">
+    <span class="sp" id="delwrap"><button class="btn sm danger" id="excluir" type="button">Excluir</button></span>
+    <button class="btn" id="cancelar" type="button">Cancelar</button>
+    <button class="btn pri" id="salvar" type="button">Salvar</button>
+  </div>
 </aside>
-
+<datalist id="l-origem"></datalist>
+<div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- listas da planilha ---------- */
+const OPT={
+ receptora:['HRGu','UPA NB','UPA RF 2','UPA VP','HRAN','HMIB','HBDF','HRT','UPA Recanto das Emas','Informação não encontrada','Outra'],
+ faixa:['ADULTO','CRIANÇA','ADOLESCENTE','IDOSO','GESTANTE/PUÉRPERA'],
+ grupo:['CLÍNICO','PEDIÁTRICO','GINECOLÓGICO/OBSTÉTRICO','TRAUMA','CIRÚGICO','ORTOPEDIA','OUTROS'],
+ hipotese:['Causas abdominais','Causas cardiovasculares','Causas respiratórias','Causas neurológicas','Causas urológicas/nefrológicas','Causas obstétricas/ginecológicas','Transtornos psiquiátricos','Lesões dermatológicas infectadas/suspeita de osteomielite','Hemorragias/anemia','Suspeita de TVP','DM descompensado com ou sem complicações(exceto pé diabético)','Infecções virais -dengue/HIV/hepatite viral/outras','Suspeita de neoplasia e complicações oncológicas','Outras'],
+ transporte:['Meios próprios','SAMU/CB','Solicitado NARP'],
+ narp:['NÃO ACIONADO','RESGATADO','CANCELADO PELA UBS','SEM RESPOSTA NO GRUPO','NÃO DISPONÍVEL'],
+ status_:['Aguardando atendimento','Atendido','Não atendido','Dados não encontrados'],
+ classif:['Vermelho','Laranja','Amarelo','Verde','Azul','Sem classificação'],
+ ciencia:['SIM','NÃO','NÃO SE APLICA'],
+ ssvv:['SIM','NÃO','Dados não encontrados','Não se aplica'],
+ esus:['SIM','NÃO','Dados não encontrados','Não se aplica'],
+ manejo:['SIM','NÃO','Dados não encontrados','Não se aplica'],
+ apsPor:['ENFERMEIRO','MÉDICO','MÉDICO E ENFERMEIRO','Não se aplica','Outra Categoria']
+};
+const ORIGENS=['UBS1 Candanga - GSAP1 Candanga','UBS1 Estrutural - GSAP1 Estrutural','UBS2 Estrutural - GSAP1 Estrutural','UBS1 Guará - GSAP1 Guará','UBS2 Guará - GSAP2 Guará','UBS3 Guará - GSAP3 Guará','UBS4 Guará - GSAP4 Guará','UBS5 Guará - GSAP3 Guará','UBS1 NB - GSAP1 NB','UBS2 NB - GSAP1 NB','UBS1 RF1 - GSAP1 RF1','UBS2 RF1 - GSAP2 RF1','UBS1 RF2 - GSAP1 RF2','UBS2 RF2 - GSAP2 RF2','UBS3 RF2 - GSAP2 RF2','UBS4 RF2 - GSAP1 RF2','UBS5 RF2 - GSAP2 RF2','CEDICH/POLICLÍNICA'];
+const TXT=['data','hSol','ident','origem','receptora','faixa','idade','dn','grupo','hipotese','extras','transporte','narp','status_','admissao','classif','atendimento','obsAcesso','ciencia','ssvv','esus','apsPor','manejo','obs'];
+const BOOL=['buscaAtiva','faltaMedico','gravesSemComp'];
+const fid=k=>k==='status'?'status_':k;   // o campo "status" usa id status_
+const key=i=>i==='status_'?'status':i;
+for(const [id,arr] of Object.entries(OPT)) $(id).innerHTML='<option value="">—</option>'+arr.map(o=>`<option>${esc(o)}</option>`).join('');
+$('l-origem').innerHTML=ORIGENS.map(o=>`<option value="${esc(o)}">`).join('');
+
+/* ---------- tempo ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const localISO=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const today=()=>localISO(new Date()).slice(0,10);
+const parseL=s=>{if(!s)return null;const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(s);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null};
+const mins=(a,b)=>{const x=parseL(a),y=parseL(b);return x&&y?Math.round((y-x)/60000):null};
+const fmtDur=m=>{if(m==null||isNaN(m))return '—';const neg=m<0;m=Math.abs(m);const h=Math.floor(m/60),r=m%60;return (neg?'−':'')+(h?`${h}h ${pad(r)}min`:`${r} min`)};
+const fmtDate=s=>{const d=parseL(s);return d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:''};
+const LONG=240; // 4 h: destaque em vermelho
+const solISO=r=>r.data&&r.hSol?`${r.data}T${r.hSol}`:'';
+const tPorta=r=>{const m=mins(r.admissao,r.atendimento);return m!=null&&m>=0&&m<7*1440?m:null};
+const tSol=r=>{const m=mins(solISO(r),r.admissao);return m!=null&&m>=0&&m<7*1440?m:null};
+const waiting=r=>!!r.admissao&&!r.atendimento&&r.status!=='Não atendido'&&r.status!=='Dados não encontrados';
+const waitingAdm=r=>!r.admissao&&!r.status&&r.data>=addDays(today(),-2);
+function addDays(s,n){const d=parseL(s);d.setDate(d.getDate()+n);return localISO(d).slice(0,10)}
+
+/* ---------- dados ---------- */
+/* Banco compartilhado: Supabase (tabela public.registros). Configuração em config.js. */
+let rows=[],ready=false;
+const CFG=window.DIRAPS_CONFIG||{};
+const sb=window.supabase&&CFG.supabaseUrl?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
+const sortKey=r=>(r.data||(r.admissao||'').slice(0,10))+'T'+(r.hSol||'')+(r.criadoEm||'');
+const ordered=()=>rows.slice().sort((a,b)=>sortKey(a)<sortKey(b)?-1:1);
+let numIdx=new Map();
+function setRows(list){rows=list;numIdx=new Map(rows.map(r=>[r.id,r.n]));ready=true;renderAll()}
+function note(t){const b=$('status');b.hidden=!t;b.textContent=t||''}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+
+// nome no app ↔ coluna no banco
+const MAP={data:'data',hSol:'hora_solicitacao',ident:'identificacao',origem:'unidade_origem',receptora:'unidade_receptora',faixa:'faixa_etaria',
+ idade:'idade',dn:'dn',grupo:'grupo',hipotese:'hipotese',extras:'dados_extras',transporte:'transporte',narp:'situacao_narp',status:'status',
+ admissao:'admissao',classif:'classificacao',atendimento:'atendimento',obsAcesso:'obs_acesso',buscaAtiva:'busca_ativa',ciencia:'ciencia_porta',
+ ssvv:'preenchimento_completo',esus:'registro_esus',apsPor:'atendimento_aps_por',manejo:'manejo_ubs',faltaMedico:'falta_medico',
+ gravesSemComp:'caso_grave_sem_compart',obs:'observacao'};
+const fromRow=row=>{const r={id:row.id,n:row.n,criadoEm:(row.created_at||'').slice(0,19)};
+  for(const [k,c] of Object.entries(MAP)){let v=row[c];if(BOOL.includes(k))v=!!v;else if(v==null)v='';else if(k==='admissao'||k==='atendimento')v=String(v).slice(0,16);r[k]=v}
+  return r};
+const toRow=o=>{const row={};for(const [k,c] of Object.entries(MAP)){if(!(k in o))continue;const v=o[k];row[c]=BOOL.includes(k)?!!v:(v===''||v==null?null:v)}return row};
+const upsertLocal=r=>{const i=rows.findIndex(x=>x.id===r.id);const l=rows.slice();if(i>=0)l[i]=r;else l.push(r);setRows(l)};
+
+async function loadAll(){
+  if(!sb){note('Configuração do banco ausente (config.js).');return}
+  const {data,error}=await sb.from('registros').select('*').order('n');
+  if(error){note('Não foi possível acessar o banco de dados agora. Tente abrir o app novamente mais tarde.');console.error(error);return}
+  note('');setRows(data.map(fromRow));
+}
+(async()=>{
+  const to=setTimeout(()=>{if(!ready)note('Ainda conectando ao banco de dados… os registros aparecerão assim que ele responder.')},10000);
+  await loadAll();clearTimeout(to);
+  if(!sb)return;
+  sb.channel('registros').on('postgres_changes',{event:'*',schema:'public',table:'registros'},p=>{
+    if(p.eventType==='DELETE')setRows(rows.filter(r=>r.id!==p.old.id));else upsertLocal(fromRow(p.new));
+  }).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});
+})();
+
+async function persist(id,obj){
+  const q=id==='new'?sb.from('registros').insert(toRow(obj)):sb.from('registros').update(toRow(obj)).eq('id',id);
+  const {data,error}=await q.select().single();
+  if(error)throw {code:error.message};
+  const r=fromRow(data);upsertLocal(r);return r;
+}
+async function remove(id){
+  const {error}=await sb.from('registros').delete().eq('id',id);
+  if(error)throw {code:error.message};
+  setRows(rows.filter(r=>r.id!==id));
+}
+
+/* ---------- abas ---------- */
+let tab='reg';
+function show(t){tab=t;$('tab-reg').setAttribute('aria-selected',t==='reg');$('tab-pai').setAttribute('aria-selected',t==='pai');$('v-reg').hidden=t!=='reg';$('v-pai').hidden=t!=='pai';if(t==='pai')renderPainel();try{localStorage.setItem('tc-tab',t)}catch(e){}}
+$('tab-reg').onclick=()=>show('reg');$('tab-pai').onclick=()=>show('pai');
+
+/* ---------- registros ---------- */
+const SF=[['todos','Todos'],['aguardando','Atendimento pendente'],['atendido','Atendidos'],['nao','Não atendidos'],['incompleto','Sem status'],['busca','Busca ativa']];
+let fst='todos',limit=60;
+$('fstatus').innerHTML=SF.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===fst}">${l}</button>`).join('');
+$('fstatus').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;fst=b.dataset.f;limit=60;for(const c of $('fstatus').children)c.setAttribute('aria-pressed',c===b);renderLista()};
+$('busca').oninput=()=>{limit=60;renderLista()};
+function setFst(k){fst=k;limit=60;for(const c of $('fstatus').children)c.setAttribute('aria-pressed',c.dataset.f===k);renderLista()}
+function setDia(d){$('fdia').value=d||'';$('fhoje').setAttribute('aria-pressed',!!d&&d===today());$('flimpa').hidden=!d;limit=60;renderLista()}
+$('fdia').onchange=()=>setDia($('fdia').value);
+$('fhoje').onclick=()=>setDia($('fdia').value===today()?'':today());
+$('flimpa').onclick=()=>setDia('');
+$('live').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+  if(g==='hoje'){setFst('todos');setDia(today())}else{setDia('');setFst(g)}
+  $('lista').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+$('maisbtn').onclick=()=>{limit+=60;renderLista()};
+
+function timerCell(r){
+  if(waiting(r))return `<div class="timer run"><b>Pendente</b><small>atendimento médico</small></div>`;
+  const t=tPorta(r);
+  if(t!=null)return `<div class="timer ${t>=LONG?'long':'ok'}"><b>${fmtDur(t)}</b><small>admissão → médico</small></div>`;
+  if(!r.admissao&&!r.status)return `<div class="timer"><small>aguardando chegada</small></div>`;
+  return `<div class="timer"><small>${esc(r.status||'sem tempo')}</small></div>`;
+}
+function rowHTML(r){
+  const st=r.status?`<span class="pill">${esc(r.status)}</span>`:'';
+  const cl=r.classif?`<span class="pill"><span class="dot ${esc(r.classif.split(' ')[0])}"></span>${esc(r.classif)}</span>`:'';
+  return `<button class="row" data-id="${esc(r.id)}">
+   <span class="n">${numIdx.get(r.id)||''}</span>
+   <span><span class="t">${fmtDate(r.data)} · ${esc(r.hSol||'--:--')}</span><span class="m">${esc(r.ident||'sem identificação')} · ${esc(r.faixa||'')} ${esc(r.idade||'')}</span></span>
+   <span class="c3"><span class="route t"><span>${esc((r.origem||'—').split(' - ')[0])}</span><i>→</i><span>${esc(r.receptora||'—')}</span></span><span class="m">${esc(r.hipotese||'')}${r.extras?' · '+esc(r.extras):''}</span></span>
+   <span class="c4 route">${cl}${st}</span>
+   ${timerCell(r)}</button>`;
+}
+function matchF(r){
+  if(fst==='aguardando')return waiting(r);
+  if(fst==='atendido')return r.status==='Atendido';
+  if(fst==='nao')return r.status==='Não atendido';
+  if(fst==='incompleto')return !r.status;
+  if(fst==='busca')return !!r.buscaAtiva;
+  return true;
+}
+function renderLista(){
+  if(!ready)return;
+  const q=$('busca').value.trim().toLowerCase();
+  const dia=$('fdia').value;
+  let l=ordered().reverse().filter(matchF);
+  if(dia)l=l.filter(r=>r.data===dia);
+  if(q)l=l.filter(r=>[r.ident,r.origem,r.receptora,r.hipotese,r.extras,r.obs,r.grupo].join(' ').toLowerCase().includes(q));
+  $('lista').innerHTML=l.length?l.slice(0,limit).map(rowHTML).join(''):`<div class="empty">${rows.length?'Nenhum registro com esses filtros.':'Nenhuma transferência registrada ainda. Use “Nova transferência” ou importe a planilha.'}</div>`;
+  $('mais').hidden=l.length<=limit;
+  const lab=SF.find(s=>s[0]===fst)[1];
+  $('lcount').textContent=`${l.length} ${l.length===1?'registro':'registros'}${fst!=='todos'?' · '+lab:''}${dia?' · '+(dia===today()?'hoje':fmtBR(dia)):''}`;
+}
+function renderLive(){
+  if(!ready)return;
+  const w=rows.filter(waiting),t=today();
+  const hoje=rows.filter(r=>r.data===t);
+  const at=rows.filter(r=>r.atendimento&&r.atendimento.slice(0,10)===t);
+  const tt=at.map(tPorta).filter(x=>x!=null);
+  const ba=rows.filter(r=>r.buscaAtiva);
+  $('live').innerHTML=`
+   <button class="tile wait" type="button" data-go="aguardando"><div class="k">Atendimento médico pendente</div><div class="v">${w.length}</div><div class="s">${w.length?'admitidos sem hora de atendimento':'nenhum pendente agora'}</div><div class="go">Ver pacientes</div></button>
+   <button class="tile" type="button" data-go="hoje"><div class="k">Solicitações hoje</div><div class="v">${hoje.length}</div><div class="s">${hoje.filter(r=>!r.admissao&&!r.status).length} ainda sem chegada</div></button>
+   <button class="tile ba" type="button" data-go="busca"><div class="k">Busca ativa</div><div class="v">${ba.length}</div><div class="s">${ba.filter(r=>r.data===t).length} hoje</div><div class="go">Ver pacientes</div></button>
+   <div class="tile"><div class="k">Atendidos hoje</div><div class="v">${at.length}</div><div class="s">${tt.length?'mediana '+fmtDur(med(tt))+' da admissão ao médico':'sem tempos hoje'}</div></div>`;
+}
+$('lista').onclick=e=>{const b=e.target.closest('.row');if(b)openForm(b.dataset.id)};
+
+/* ---------- formulário ---------- */
+let editing=null;
+function fillForm(r){for(const i of TXT)$(i).value=r[key(i)]??'';for(const i of BOOL)$(i).checked=!!r[i];}
+function readForm(){const o={};for(const i of TXT)o[key(i)]=$(i).value.trim();for(const i of BOOL)o[i]=$(i).checked;return o}
+function openForm(id,draft){
+  editing=id||'new';
+  const r=id&&id!=='new'?rows.find(x=>x.id===id):null;
+  if(id&&id!=='new'&&!r)return;
+  fillForm(draft||r||{data:today(),hSol:localISO(new Date()).slice(11)});
+  $('dtitle').textContent=r?`Transferência nº ${numIdx.get(r.id)||''}`:'Nova transferência';
+  $('delwrap').innerHTML=r?'<button class="btn sm danger" id="excluir" type="button">Excluir</button>':'';
+  $('scrim').hidden=$('drawer').hidden=false;updClock();
+  setTimeout(()=>(r?$('status_'):$('ident')).focus(),50);
+}
+function closeForm(){editing=null;$('scrim').hidden=$('drawer').hidden=true}
+$('novo').onclick=()=>openForm('new');
+$('fechar').onclick=$('cancelar').onclick=$('scrim').onclick=closeForm;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeForm()});
+$('form').addEventListener('input',updClock);
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('drawer').addEventListener('click',e=>{
+  const n=e.target.closest('[data-now]');
+  if(n){const f=$(n.dataset.now);f.value=localISO(new Date());
+    if(n.dataset.now==='atendimento'&&(!$('status_').value||$('status_').value==='Aguardando atendimento'))$('status_').value='Atendido';
+    if(n.dataset.now==='admissao'&&!$('atendimento').value&&!$('status_').value)$('status_').value='Aguardando atendimento';updClock()}
+  if(e.target.id==='excluir'){$('delwrap').innerHTML='<span class="confirm">Excluir este registro? <button class="btn sm danger" id="sim" type="button">Sim, excluir</button><button class="btn sm" id="nao" type="button">Não</button></span>'}
+  if(e.target.id==='nao')$('delwrap').innerHTML='<button class="btn sm danger" id="excluir" type="button">Excluir</button>';
+  if(e.target.id==='sim'){const id=editing;closeForm();remove(id).then(()=>toast('Registro excluído')).catch(err=>toast('Não foi possível excluir: '+(err.code||err)))}
+});
+function updClock(){
+  const o=readForm();const now=localISO(new Date());
+  const c1=$('ck1'),c2=$('ck2');
+  if(o.admissao&&o.atendimento){const m=mins(o.admissao,o.atendimento);c1.textContent=fmtDur(m);c1.className='v'+(m>=LONG?' long':'')}
+  else if(o.admissao){c1.textContent='Pendente';c1.className='v run'}
+  else{c1.textContent='aguardando admissão';c1.className='v';c1.style.fontSize='20px'}
+  if(o.admissao)c1.style.fontSize='';
+  const s=o.data&&o.hSol?`${o.data}T${o.hSol}`:'';
+  if(s&&o.admissao){c2.textContent=fmtDur(mins(s,o.admissao));c2.className='v'}
+  else if(s){c2.textContent='Pendente';c2.className='v run'}
+  else c2.textContent='—';
+}
+$('salvar').onclick=async()=>{
+  const o=readForm();
+  if(!o.data){toast('Informe a data');$('data').focus();return}
+  if(o.admissao&&o.atendimento&&mins(o.admissao,o.atendimento)<0){toast('O atendimento está antes da admissão. Confira os horários.');$('atendimento').focus();return}
+  if(o.atendimento&&(!o.status||o.status==='Aguardando atendimento'))o.status='Atendido';
+  if(!o.atendimento&&o.admissao&&!o.status)o.status='Aguardando atendimento';
+  const id=editing;
+  $('salvar').disabled=true;
+  try{const r=await persist(id,o);closeForm();toast(id==='new'?`Registro nº ${r.n} salvo`:'Registro atualizado')}
+  catch(err){toast('Não foi possível salvar ('+(err.code||err)+')')}
+  finally{$('salvar').disabled=false}
+};
+
+/* ---------- excel ---------- */
+const COLS=[['n°',r=>numIdx.get(r.id)],['mês',r=>r.data?+r.data.slice(5,7):''],['DATA','data'],['HORA SOLICITAÇÃO','hSol'],['IDENTIFICAÇÃO(CPF/SES/CNS)','ident'],['UNIDADE DE ORIGEM','origem'],['UNIDADE RECEPTORA','receptora'],['FAIXA ETÁRIA','faixa'],['IDADE','idade'],['DN','dn'],['GRUPO DE ATENDIMENTO','grupo'],['HIPÓTESE DIAGNÓSTICA','hipotese'],['Dados extras','extras'],['MEIO DE TRANSPORTE','transporte'],['SITUAÇÃO NARP','narp'],['STATUS','status'],['HORA  ADMISSÃO','admissao'],['CLASSIFICAÇÃO','classif'],['HORA  ATENDIMENTO MÉDICO','atendimento'],['TEMPO ADMISSÃO → ATENDIMENTO (min)',r=>tPorta(r)??''],['TEMPO SOLICITAÇÃO → ADMISSÃO (min)',r=>tSol(r)??''],['Observação de acesso','obsAcesso'],['BUSCA ATIVA','buscaAtiva'],['CIÊNCIA /ACEITE DA PORTA DE URGENCIA','ciencia'],['Preenchimento completo do encaminhamento com Sinais Vitais ( minímo 3 SSVVs)','ssvv'],['Há registro no ESUS do atendimento','esus'],['Atendimento na APS realizado por','apsPor'],['Foi realizado algum manejo (prescrição) na UBS','manejo'],['REGISTRO DE "FALTA DE MÉDICO NA UNIDADE"','faltaMedico'],['CASOS GRAVES - Ausência de compartilhamento com o médico','gravesSemComp'],['Observação','obs']];
+let xlsxP=null;
+const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)}));
+const fmtBR=s=>{const d=parseL(s);if(!d)return '';return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`+(s.length>10?` ${pad(d.getHours())}:${pad(d.getMinutes())}`:'')};
+$('exp').onclick=async()=>{
+  try{
+    const dl=await window.claude?.use?.('downloads');
+    const X=await loadXLSX();
+    const data=ordered().map(r=>Object.fromEntries(COLS.map(([h,k])=>{let v=typeof k==='function'?k(r):r[k];if(['data','admissao','atendimento','dn'].includes(k))v=fmtBR(v);if(typeof v==='boolean')v=v?'SIM':'NÃO';return [h,v??'']})));
+    const ws=X.utils.json_to_sheet(data,{header:COLS.map(c=>c[0])});
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Registros');
+    const buf=X.write(wb,{type:'array',bookType:'xlsx'});
+    const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const filename=`transferencia-de-cuidados-${today()}.xlsx`;
+    if(dl){await dl.save({filename,data:blob});}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click()}
+  }catch(e){toast('Exportação não concluída')}
+};
+/* importação: aceita a planilha no formato atual */
+const H={};COLS.forEach(([h,k])=>{if(typeof k==='string')H[h.replace(/\s+/g,' ').trim().toUpperCase()]=k});
+function cellDT(v,base){
+  if(v==null||v==='')return '';
+  if(v instanceof Date)return localISO(v);
+  if(typeof v==='number'){ // serial do Excel
+    const d=new Date(Math.round((v-25569)*864e5));const z=new Date(d.getTime()+d.getTimezoneOffset()*6e4);
+    return v<1&&base?`${base}T${localISO(z).slice(11)}`:localISO(z)}
+  const s=String(v).trim();let m=/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
+  if(m)return `${m[3]}-${pad(m[2])}-${pad(m[1])}`+(m[4]?`T${pad(m[4])}:${m[5]}`:'');
+  m=/^(\d{1,2}):(\d{2})/.exec(s);if(m&&base)return `${base}T${pad(m[1])}:${m[2]}`;
+  return '';
+}
+$('imp').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';
+  $('impnote').textContent='Lendo planilha…';
+  try{
+    const X=await loadXLSX();
+    const wb=X.read(await f.arrayBuffer());
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const arr=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+    const head=(arr[0]||[]).map(h=>String(h).replace(/\s+/g,' ').trim().toUpperCase());
+    const have=new Set(rows.map(r=>[r.data,r.hSol,r.ident].join('|')));
+    let n=0,skip=0;
+    for(const line of arr.slice(1)){
+      const o={};head.forEach((h,i)=>{const k=H[h];if(k)o[k]=line[i]});
+      if(!o.data&&!o.ident&&!o.origem)continue;
+      const r={};const data=cellDT(o.data).slice(0,10);
+      r.data=data;r.hSol=(cellDT(o.hSol,data||'2000-01-01')||'').slice(11,16);
+      r.admissao=cellDT(o.admissao,data);r.atendimento=cellDT(o.atendimento,data);r.dn=cellDT(o.dn).slice(0,10);
+      for(const k of ['ident','origem','receptora','faixa','idade','grupo','hipotese','extras','transporte','narp','status','classif','obsAcesso','ciencia','ssvv','esus','apsPor','manejo','obs'])r[k]=String(o[k]??'').trim();
+      for(const k of BOOL)r[k]=o[k]===true||o[k]===1||/^(sim|true|verdadeiro)$/i.test(String(o[k]));
+      const sig=[r.data,r.hSol,r.ident].join('|');if(have.has(sig)){skip++;continue}have.add(sig);
+      for(const k of ['data','dn','admissao','atendimento'])if(!r[k])r[k]='';
+      await persist('new',r);n++;
+      $('impnote').textContent=`Importando… ${n}`;
+    }
+    $('impnote').textContent=`${n} registros importados${skip?`, ${skip} já existiam e foram ignorados`:''}.`;
+  }catch(err){$('impnote').textContent='Não foi possível importar: '+(err.code||err.message||err)}
+};
+
+/* ---------- painel ---------- */
+const med=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:Math.round((s[h-1]+s[h])/2)};
+const p90=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.ceil(s.length*.9)-1)]};
+const monthStart=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`;
+const PRE=[['hoje','Hoje',()=>[today(),today()]],['7d','Últimos 7 dias',()=>[addDays(today(),-6),today()]],['30d','Últimos 30 dias',()=>[addDays(today(),-29),today()]],['mes','Este mês',()=>[monthStart(),today()]],['mesant','Mês anterior',()=>{const d=new Date();d.setDate(0);return [monthStart(d),localISO(d).slice(0,10)]}],['ano','Este ano',()=>[`${new Date().getFullYear()}-01-01`,today()]],['tudo','Tudo',()=>['','']]];
+let preset='tudo';
+$('presets').innerHTML=PRE.map(([k,l])=>`<button class="chip" data-p="${k}" aria-pressed="${k===preset}">${l}</button>`).join('');
+function setPreset(k){preset=k;const [a,b]=PRE.find(p=>p[0]===k)[2]();$('pde').value=a;$('pate').value=b;for(const c of $('presets').children)c.setAttribute('aria-pressed',c.dataset.p===k);renderPainel()}
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setPreset(b.dataset.p)};
+for(const i of ['pde','pate'])$(i).onchange=()=>{preset='';for(const c of $('presets').children)c.setAttribute('aria-pressed',false);renderPainel()};
+for(const i of ['prec','pori','pcla'])$(i).onchange=renderPainel;
+function fillSel(id,vals,all){const cur=$(id).value;$(id).innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');if(vals.includes(cur))$(id).value=cur}
+const uniq=(k,base=[])=>[...new Set([...base,...rows.map(r=>r[k]).filter(Boolean)])];
+const count=(l,k)=>{const m=new Map();for(const r of l){const v=(typeof k==='function'?k(r):r[k])||'Não informado';m.set(v,(m.get(v)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])};
+const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+const CLS_ORDER=['Vermelho','Laranja','Amarelo','Verde','Azul','Sem classificação','Não informado'];
+
+function hbars(items,{fmt=v=>v,max,dots}={}){
+  const mx=max||Math.max(1,...items.map(i=>i[1]));
+  return `<div class="hb">${items.map(([l,v,t])=>`<span class="lb" title="${esc(l)}">${dots?`<span class="dot ${esc(l)}"></span>`:''}${esc(l)}</span><span class="tr" data-tip="${esc(t||l+': '+fmt(v))}"><span class="fl" style="width:${(v/mx*100).toFixed(1)}%"></span></span><span class="vl">${esc(fmt(v))}</span>`).join('')}</div>`;
+}
+function renderPainel(){
+  if(!ready||tab!=='pai')return;
+  fillSel('prec',uniq('receptora',OPT.receptora.slice(0,9)),'Todas');
+  fillSel('pori',uniq('origem').sort(),'Todas');
+  fillSel('pcla',OPT.classif,'Todas');
+  const a=$('pde').value,b=$('pate').value,rc=$('prec').value,oc=$('pori').value,cc=$('pcla').value;
+  const l=rows.filter(r=>(!a||r.data>=a)&&(!b||r.data<=b)&&(!rc||r.receptora===rc)&&(!oc||r.origem===oc)&&(!cc||r.classif===cc));
+  const tp=l.map(tPorta).filter(x=>x!=null),ts=l.map(tSol).filter(x=>x!=null);
+  const at=l.filter(r=>r.status==='Atendido').length,na=l.filter(r=>r.status==='Não atendido').length;
+  const md=med(tp);
+  const per=a||b?`${a?fmtBR(a):'início'} a ${b?fmtBR(b):'hoje'}`:'todo o período';
+  $('hl').textContent=l.length?`${l.length} transferências em ${per}; da admissão ao médico, a mediana foi ${fmtDur(md)}.`:'Nenhuma transferência neste período.';
+  const over=tp.filter(x=>x>=LONG).length;
+  $('kpis').innerHTML=[
+   ['Transferências',l.length,`${na} não atendidas`],
+   ['Atendidas',pct(at,l.length),`${at} de ${l.length}`],
+   ['Admissão → médico (mediana)',fmtDur(md),tp.length?`90% em até ${fmtDur(p90(tp))} · ${tp.length} com tempo`:'sem tempos'],
+   ['Esperas de 4 h ou mais',over,pct(over,tp.length)+' dos atendidos com tempo'],
+   ['Solicitação → admissão (mediana)',fmtDur(med(ts)),ts.length?`${ts.length} com horários`:'sem horários']
+  ].map(([k,v,s])=>`<div class="tile"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  if(!l.length){$('charts').innerHTML='';panelTables=[];return}
+
+  // volume por dia
+  const days=[];const d0=a||l.reduce((m,r)=>r.data&&r.data<m?r.data:m,'9999'),d1=b||l.reduce((m,r)=>r.data>m?r.data:m,'');
+  let span=0;for(let d=d0;d<=d1&&span<400;d=addDays(d,1),span++)days.push(d);
+  const byDay=new Map(days.map(d=>[d,{n:0,t:[]}]));for(const r of l){const x=byDay.get(r.data);if(x){x.n++;const t=tPorta(r);if(t!=null)x.t.push(t)}}
+  let vol='';
+  if(days.length>1&&days.length<=93){
+    const mx=Math.max(1,...[...byDay.values()].map(v=>v.n));const step=Math.ceil(days.length/12);
+    vol=`<div class="card wide"><h3>Transferências por dia</h3><p class="sub">Passe o cursor sobre a barra para ver o dia e a mediana de tempo</p>
+     <div class="cols">${days.map(d=>{const v=byDay.get(d);return `<div class="c${v.n?'':' zero'}" data-tip="${fmtBR(d)}: ${v.n} transferências${v.t.length?' · mediana '+fmtDur(med(v.t)):''}"><span style="height:${(v.n/mx*100).toFixed(1)}%"></span></div>`}).join('')}</div>
+     <div class="xax">${days.map((d,i)=>`<span>${i%step?'':fmtDate(d)}</span>`).join('')}</div></div>`;
+  }else if(days.length>93){
+    const mm=new Map();for(const r of l){const k=(r.data||'').slice(0,7);if(k)mm.set(k,(mm.get(k)||0)+1)}
+    vol=`<div class="card wide"><h3>Transferências por mês</h3><p class="sub">Total de registros por mês</p>${hbars([...mm].sort(),{})}</div>`;
+  }
+  // tempo por unidade receptora
+  const byRec=new Map();for(const r of l){const t=tPorta(r);if(t==null)continue;const k=r.receptora||'Não informado';(byRec.get(k)||byRec.set(k,[]).get(k)).push(t)}
+  const recItems=[...byRec].map(([k,v])=>[k,med(v),`${k}: mediana ${fmtDur(med(v))} em ${v.length} atendimentos`]).sort((x,y)=>y[1]-x[1]);
+  // distribuição
+  const bins=[['Até 30 min',0,30],['30 min a 1 h',30,60],['1 h a 2 h',60,120],['2 h a 4 h',120,240],['4 h ou mais',240,1e9]];
+  const binItems=bins.map(([n,lo,hi])=>[n,tp.filter(x=>x>=lo&&x<hi).length]);
+  // por classificação
+  const byCl=new Map();for(const r of l){const k=r.classif||'Não informado';const x=byCl.get(k)||{n:0,t:[]};x.n++;const t=tPorta(r);if(t!=null)x.t.push(t);byCl.set(k,x)}
+  const clItems=CLS_ORDER.filter(k=>byCl.has(k)).map(k=>{const x=byCl.get(k);return [k,x.n,`${k}: ${x.n} pacientes${x.t.length?' · mediana '+fmtDur(med(x.t)):''}`]});
+  const clTime=CLS_ORDER.filter(k=>byCl.get(k)?.t.length).map(k=>[k,med(byCl.get(k).t)]);
+  // qualidade
+  const q=(k,v='SIM')=>{const base=l.filter(r=>r[k]);return [base.filter(r=>r[k]===v).length,base.length]};
+  const Q=[['Encaminhamento com sinais vitais completos',...q('ssvv')],['Registro no e-SUS',...q('esus')],['Manejo/prescrição na UBS',...q('manejo')],['Ciência/aceite da porta de urgência',...q('ciencia')]];
+  const flags=[['Busca ativa',l.filter(r=>r.buscaAtiva).length],['Falta de médico na unidade',l.filter(r=>r.faltaMedico).length],['Casos graves sem compartilhamento',l.filter(r=>r.gravesSemComp).length]];
+  const tbl=(title,items,fmt=v=>v)=>`<details class="noexp"><summary>Ver em tabela</summary><table><thead><tr><th>${title}</th><th>Valor</th></tr></thead><tbody>${items.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(fmt(v))}</td></tr>`).join('')}</tbody></table></details>`;
+  const top=(k,n=10)=>{const c=count(l,k);return c.length>n?[...c.slice(0,n),['Outras',c.slice(n).reduce((s,x)=>s+x[1],0)]]:c};
+  const origemShort=r=>(r.origem||'').split(' - ')[0];
+  const fsum=[rc&&'Unidade receptora: '+rc,oc&&'Origem: '+oc,cc&&'Classificação: '+cc].filter(Boolean).join(' · ');
+  $('fsum').textContent=fsum;
+  panelInfo={periodo:per,filtros:fsum,total:l.length};
+  const dayRows=days.length<=93?days.map(d=>{const v=byDay.get(d);return [fmtBR(d),v.n,v.t.length?med(v.t):'']}):[];
+  panelTables=[
+   ['Resumo',['Indicador','Valor'],[['Período',per],['Filtros',fsum||'nenhum'],['Transferências',l.length],['Atendidas',at],['Não atendidas',na],['Mediana admissão→médico (min)',md??''],['P90 admissão→médico (min)',p90(tp)??''],['Esperas de 4 h ou mais',over],['Mediana solicitação→admissão (min)',med(ts)??'']]],
+   ['Por dia',['Dia','Transferências','Mediana admissão→médico (min)'],dayRows],
+   ['Tempo por receptora',['Unidade receptora','Mediana (min)','Atendimentos com tempo'],[...byRec].map(([k,v])=>[k,med(v),v.length])],
+   ['Faixas de espera',['Faixa','Atendimentos'],binItems],
+   ['Classificação',['Classificação','Pacientes','Mediana espera (min)'],CLS_ORDER.filter(k=>byCl.has(k)).map(k=>{const x=byCl.get(k);return [k,x.n,x.t.length?med(x.t):'']})],
+   ['Origem',['Unidade de origem','Transferências'],count(l,'origem')],
+   ['Hipótese',['Hipótese diagnóstica','Transferências'],count(l,'hipotese')],
+   ['Grupo',['Grupo de atendimento','Transferências'],count(l,'grupo')],
+   ['Faixa etária',['Faixa etária','Transferências'],count(l,'faixa')],
+   ['Transporte',['Meio de transporte','Transferências'],count(l,'transporte')],
+   ['Qualidade APS',['Indicador','SIM','Preenchidos','%'],[...Q.map(([n,s,t])=>[n,s,t,t?Math.round(s*100/t):'']),...flags.map(([n,v])=>[n,v,l.length,l.length?Math.round(v*100/l.length):''])]]
+  ];
+  $('charts').innerHTML=vol+`
+   <div class="card"><h3>Tempo da admissão ao médico por unidade receptora</h3><p class="sub">Mediana em cada unidade, apenas pacientes com os dois horários</p>${recItems.length?hbars(recItems,{fmt:fmtDur}):'<p class="note">Sem tempos registrados.</p>'}${tbl('Unidade',recItems,fmtDur)}</div>
+   <div class="card"><h3>Quanto tempo os pacientes esperaram</h3><p class="sub">Atendimentos por faixa de espera entre admissão e médico</p>${hbars(binItems)}${tbl('Faixa',binItems)}</div>
+   <div class="card"><h3>Classificação de risco</h3><p class="sub">Pacientes por cor; passe o cursor para ver a mediana de espera</p>${hbars(clItems,{dots:true})}${tbl('Classificação',clItems)}</div>
+   <div class="card"><h3>Espera por classificação de risco</h3><p class="sub">Mediana da admissão ao médico</p>${clTime.length?hbars(clTime,{fmt:fmtDur,dots:true}):'<p class="note">Sem tempos registrados.</p>'}${tbl('Classificação',clTime,fmtDur)}</div>
+   <div class="card"><h3>Unidades de origem</h3><p class="sub">UBS que mais encaminharam no período</p>${hbars(top(origemShort))}${tbl('Origem',top(origemShort))}</div>
+   <div class="card"><h3>Hipótese diagnóstica</h3><p class="sub">Motivos mais frequentes</p>${hbars(top('hipotese',8))}${tbl('Hipótese',top('hipotese',8))}</div>
+   <div class="card"><h3>Grupo de atendimento</h3><p class="sub">Perfil dos casos</p>${hbars(count(l,'grupo'))}</div>
+   <div class="card"><h3>Faixa etária e transporte</h3><p class="sub">Quem chegou e como chegou</p>${hbars(count(l,'faixa'))}<div style="height:14px"></div>${hbars(count(l,'transporte'))}</div>
+   <div class="card wide"><h3>Qualidade do encaminhamento pela APS</h3><p class="sub">Percentual de “SIM” entre os registros que têm o campo preenchido</p>
+     <div class="qual">${Q.map(([n,s,t])=>`<div class="q"><b>${pct(s,t)}</b><span>${esc(n)} · ${s} de ${t}</span></div>`).join('')}${flags.map(([n,v])=>`<div class="q"><b>${v}</b><span>${esc(n)} · ${pct(v,l.length)} dos casos</span></div>`).join('')}</div></div>`;
+  for(const c of $('charts').querySelectorAll('.card'))c.insertAdjacentHTML('afterbegin','<button class="btn sm xb noexp" type="button">Baixar imagem</button>');
+}
+// dica ao passar o cursor
+const tip=$('tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,Math.max(8,e.clientX-w/2))+'px';tip.style.top=(e.clientY-40)+'px'});
+
+/* ---------- exportação dos gráficos ---------- */
+let panelTables=[],panelInfo={};
+const libs={};
+const loadJS=u=>libs[u]||(libs[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(new Error('falha ao carregar biblioteca'))};document.head.append(s)}));
+const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
+async function saveFile(filename,blob){
+  const dl=await window.claude?.use?.('downloads');
+  if(dl)return dl.save({filename,data:blob});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+async function shot(el,caption){
+  await loadJS(H2C);
+  const bg=getComputedStyle(el).backgroundColor;
+  return html2canvas(el,{scale:2,backgroundColor:bg==='rgba(0, 0, 0, 0)'?getComputedStyle(document.body).backgroundColor:bg,logging:false,
+    ignoreElements:e=>e.classList?.contains('noexp'),
+    onclone:(d,c)=>{if(caption){const p=d.createElement('p');p.className='xcap';p.textContent=caption;c.append(p)}}});
+}
+const capText=()=>`Transferência de cuidados · ${panelInfo.periodo||''}${panelInfo.filtros?' · '+panelInfo.filtros:''} · gerado em ${fmtBR(localISO(new Date()))}`;
+$('charts').addEventListener('click',async e=>{
+  const b=e.target.closest('.xb');if(!b)return;
+  const card=b.closest('.card'),name=card.querySelector('h3').textContent;
+  b.disabled=true;b.textContent='Gerando…';
+  try{const cv=await shot(card,capText());const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await saveFile(`${slug(name)}-${today()}.png`,blob)}
+  catch(err){toast('Imagem não gerada: '+(err.message||err.code||err))}
+  finally{b.disabled=false;b.textContent='Baixar imagem'}
+});
+$('xpdf').onclick=async()=>{
+  const b=$('xpdf');b.disabled=true;$('xnote').textContent='Montando o PDF…';
+  try{
+    await loadJS(JSPDF);
+    const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const W=297,Hh=210,M=10,G=5,cw=W-2*M,half=(cw-G)/2;
+    pdf.setFont('helvetica','bold');pdf.setFontSize(15);pdf.text('Transferência de cuidados · Painel',M,M+5);
+    pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(90);
+    pdf.text(`Período: ${panelInfo.periodo||''}${panelInfo.filtros?'   |   '+panelInfo.filtros:''}   |   Gerado em ${fmtBR(localISO(new Date()))}`,M,M+11);
+    let y=M+16;
+    const place=(cv,x,w)=>{const hgt=cv.height*w/cv.width;return [hgt,()=>pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',x,y,w,hgt)]};
+    const top=await shot($('xtop'));
+    let [th,draw]=place(top,M,cw);draw();y+=th+G;
+    const cards=[...$('charts').querySelectorAll('.card')];
+    let i=0;
+    while(i<cards.length){
+      $('xnote').textContent=`Montando o PDF… ${i+1} de ${cards.length}`;
+      const c=cards[i],wide=c.classList.contains('wide')||i===cards.length-1||cards[i+1].classList.contains('wide');
+      const group=wide?[c]:[c,cards[i+1]];
+      const cvs=[];for(const g of group)cvs.push(await shot(g));
+      const w=wide?cw:half;
+      let hs=cvs.map(cv=>cv.height*w/cv.width);let hmax=Math.max(...hs);
+      let scale=1;if(hmax>Hh-2*M){scale=(Hh-2*M)/hmax;hmax*=scale}
+      if(y+hmax>Hh-M){pdf.addPage();y=M}
+      cvs.forEach((cv,k)=>pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',M+k*(half+G),y,w*scale,hs[k]*scale));
+      y+=hmax+G;i+=group.length;
+    }
+    await saveFile(`painel-transferencia-de-cuidados-${today()}.pdf`,pdf.output('blob'));
+    $('xnote').textContent='';
+  }catch(err){$('xnote').textContent='PDF não gerado: '+(err.message||err.code||err)}
+  finally{b.disabled=false}
+};
+$('xxls').onclick=async()=>{
+  try{
+    const X=await loadXLSX();const wb=X.utils.book_new();
+    for(const [n,hd,rs] of panelTables)X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([hd,...rs]),n.slice(0,31));
+    const buf=X.write(wb,{type:'array',bookType:'xlsx'});
+    await saveFile(`dados-do-painel-${today()}.xlsx`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  }catch(err){toast('Exportação não concluída')}
+};
+
+function renderAll(){renderLive();renderLista();renderPainel()}
+let t0='reg';try{t0=localStorage.getItem('tc-tab')||'reg'}catch(e){}
+show(t0);setPreset('tudo');
+}
+</script>
 </body>
 </html>
