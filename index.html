@@ -159,6 +159,7 @@ th{color:var(--mute);font-weight:600}
   <nav role="tablist">
     <button role="tab" id="tab-reg" aria-selected="true">Registros</button>
     <button role="tab" id="tab-pai" aria-selected="false">Painel</button>
+    <button role="tab" id="tab-usu" aria-selected="false" hidden>Usuários</button>
   </nav>
   <button class="btn pri" id="novo">+ Nova transferência</button>
   <span class="who" id="who" hidden><span class="ini" id="whoini"></span><button class="btn sm" id="sair">Sair</button></span>
@@ -184,6 +185,18 @@ th{color:var(--mute);font-weight:600}
       <input type="file" id="imp" accept=".xlsx,.xls" hidden>
       <span class="note" id="impnote"></span>
     </div>
+  </section>
+
+  <section id="v-usu" hidden>
+    <h2 class="headline" style="font-size:26px">Usuários autorizados</h2>
+    <p class="note" style="margin:-10px 0 16px">Somente estes e-mails conseguem entrar no app com a conta Google. Administradores podem incluir e remover usuários.</p>
+    <form class="filters" id="ufrm" autocomplete="off">
+      <div class="f" style="flex:2 1 240px"><label for="uemail">E-mail da conta Google</label><input type="email" id="uemail" required placeholder="nome@gmail.com"></div>
+      <div class="f" style="flex:2 1 200px"><label for="unome">Nome (opcional)</label><input id="unome"></div>
+      <label class="ck" style="flex:0 0 auto"><input type="checkbox" id="uadm"> Administrador</label>
+      <button class="btn pri" type="submit">Autorizar</button>
+    </form>
+    <div class="list" id="ulista"><div class="empty">Carregando…</div></div>
   </section>
 
   <section id="v-pai" hidden>
@@ -346,7 +359,7 @@ async function loadAll(){
   note('');setRows(data.map(fromRow));
 }
 /* ---------- login (Google via Supabase Auth) ---------- */
-let user=null,started=false;
+let user=null,started=false,isAdmin=false;
 const userName=u=>u?.user_metadata?.full_name||u?.user_metadata?.name||u?.email||'';
 const initials=n=>String(n).trim().split(/\s+/).filter(p=>p&&!['da','de','do','das','dos','e'].includes(p.toLowerCase())).map(p=>p[0]).join('').toUpperCase();
 function showAuth(u){
@@ -362,7 +375,8 @@ if(sb){sb.auth.getSession().then(({data})=>showAuth(data.session?.user||null));
 else note('Configuração do banco ausente (config.js).');
 
 async function startData(){
-  const {data:aut}=await sb.from('usuarios_autorizados').select('email').maybeSingle();
+  const {data:aut}=await sb.from('usuarios_autorizados').select('email,admin').eq('email',(user.email||'').toLowerCase()).maybeSingle();
+  isAdmin=!!aut?.admin;$('tab-usu').hidden=!isAdmin;
   if(!aut){$('login').hidden=false;$('entrar').hidden=true;
     $('loginmsg').innerHTML=`A conta <b>${esc(user.email||'')}</b> não tem autorização para usar o app. Peça a inclusão ao responsável. <br><br><button class="btn sm" type="button" onclick="document.getElementById('sair').click()">Entrar com outra conta</button>`;return}
   const to=setTimeout(()=>{if(!ready)note('Ainda conectando ao banco de dados… os registros aparecerão assim que ele responder.')},10000);
@@ -387,8 +401,39 @@ async function remove(id){
 
 /* ---------- abas ---------- */
 let tab='reg';
-function show(t){tab=t;$('tab-reg').setAttribute('aria-selected',t==='reg');$('tab-pai').setAttribute('aria-selected',t==='pai');$('v-reg').hidden=t!=='reg';$('v-pai').hidden=t!=='pai';if(t==='pai')renderPainel();try{localStorage.setItem('tc-tab',t)}catch(e){}}
-$('tab-reg').onclick=()=>show('reg');$('tab-pai').onclick=()=>show('pai');
+function show(t){if(t==='usu'&&!isAdmin)t='reg';tab=t;for(const k of ['reg','pai','usu']){$('tab-'+k).setAttribute('aria-selected',t===k);$('v-'+k).hidden=t!==k}
+  if(t==='pai')renderPainel();if(t==='usu')loadUsers();try{localStorage.setItem('tc-tab',t)}catch(e){}}
+$('tab-reg').onclick=()=>show('reg');$('tab-pai').onclick=()=>show('pai');$('tab-usu').onclick=()=>show('usu');
+
+/* ---------- usuários (somente admin) ---------- */
+let users=[];
+async function loadUsers(){
+  const {data,error}=await sb.from('usuarios_autorizados').select('*').order('email');
+  if(error){$('ulista').innerHTML=`<div class="empty">Não foi possível carregar: ${esc(error.message)}</div>`;return}
+  users=data;renderUsers();
+}
+function renderUsers(){
+  const me=(user?.email||'').toLowerCase();
+  $('ulista').innerHTML=users.map(u=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default">
+    <span><span class="t">${esc(u.nome||u.email)}${u.email===me?' <span class="sigb">você</span>':''}</span><span class="m">${esc(u.email)}${u.incluido_por?' · incluído por '+esc(u.incluido_por):''}</span></span>
+    <span class="route"><label class="ck" style="min-height:36px;padding:4px 10px"><input type="checkbox" data-adm="${esc(u.email)}" ${u.admin?'checked':''}> Admin</label>
+    ${u.email===me?'':`<button class="btn sm danger" type="button" data-del="${esc(u.email)}">Remover</button>`}</span></div>`).join('')||'<div class="empty">Nenhum usuário.</div>';
+}
+$('ufrm').addEventListener('submit',async e=>{e.preventDefault();
+  const email=$('uemail').value.trim().toLowerCase();if(!email)return;
+  const {error}=await sb.from('usuarios_autorizados').insert({email,nome:$('unome').value.trim()||null,admin:$('uadm').checked});
+  if(error){toast(error.code==='23505'?'Este e-mail já está autorizado':'Não foi possível incluir: '+error.message);return}
+  $('ufrm').reset();toast('Usuário autorizado');loadUsers()});
+$('ulista').addEventListener('change',async e=>{const c=e.target.closest('[data-adm]');if(!c)return;
+  const {error}=await sb.from('usuarios_autorizados').update({admin:c.checked}).eq('email',c.dataset.adm);
+  if(error){c.checked=!c.checked;toast(error.message.includes('administrador')?'É preciso manter ao menos um administrador':'Não foi possível alterar: '+error.message);return}
+  toast(c.checked?'Agora é administrador':'Deixou de ser administrador');
+  if(c.dataset.adm===(user?.email||'').toLowerCase()&&!c.checked){isAdmin=false;$('tab-usu').hidden=true;show('reg')}});
+$('ulista').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Confirmar remoção';return}
+  const {error}=await sb.from('usuarios_autorizados').delete().eq('email',b.dataset.del);
+  if(error){toast(error.message.includes('administrador')?'É preciso manter ao menos um administrador':'Não foi possível remover: '+error.message);return}
+  toast('Acesso removido');loadUsers()});
 
 /* ---------- registros ---------- */
 const SF=[['todos','Todos'],['aguardando','Atendimento pendente'],['atendido','Atendidos'],['nao','Não atendidos'],['incompleto','Sem status'],['busca','Busca ativa']];
