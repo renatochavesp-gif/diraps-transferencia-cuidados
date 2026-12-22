@@ -495,7 +495,9 @@ function renderLive(){
   const at=rows.filter(r=>r.atendimento&&r.atendimento.slice(0,10)===t);
   const tt=at.map(tPorta).filter(x=>x!=null);
   const ba=rows.filter(r=>r.buscaAtiva);
+  const mes=t.slice(0,7);
   $('live').innerHTML=`
+   <button class="tile" type="button" data-go="todos"><div class="k">Total de transferências</div><div class="v">${rows.length}</div><div class="s">${rows.filter(r=>(r.data||'').startsWith(mes)).length} neste mês</div><div class="go">Ver todas</div></button>
    <button class="tile wait" type="button" data-go="aguardando"><div class="k">Atendimento médico pendente</div><div class="v">${w.length}</div><div class="s">${w.length?'admitidos sem hora de atendimento':'nenhum pendente agora'}</div><div class="go">Ver pacientes</div></button>
    <button class="tile" type="button" data-go="hoje"><div class="k">Solicitações hoje</div><div class="v">${hoje.length}</div><div class="s">${hoje.filter(r=>!r.admissao&&!r.status).length} ainda sem chegada</div></button>
    <button class="tile ba" type="button" data-go="busca"><div class="k">Busca ativa</div><div class="v">${ba.length}</div><div class="s">${ba.filter(r=>r.data===t).length} hoje</div><div class="go">Ver pacientes</div></button>
