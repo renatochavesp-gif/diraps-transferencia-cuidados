@@ -15,4 +15,4 @@ App para registrar e acompanhar o tempo de atendimento dos pacientes encaminhado
 
 ## Arquivos
 - `index.html`: o app inteiro (HTML/CSS/JS, sem etapa de build).
-- `config.js`: endereço do banco e chave pública ("publishable"). Essa chave foi feita para ficar no navegador; quem controla o acesso são as políticas do banco.
+- Configuração (`DIRAPS_CONFIG`, no início do `index.html`): endereço do banco e chave pública ("publishable"). Essa chave foi feita para ficar no navegador; quem controla o acesso são as políticas do banco.
