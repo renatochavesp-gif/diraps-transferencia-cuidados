@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transferência de cuidados</title>
 <meta name="claude:search" content="Aplicativo para registrar transferências de cuidados de pacientes entre unidades de saúde, com formulário por seções, cronômetro automático da admissão até o atendimento médico e painel de gráficos com filtro por período. Funciona como um registro compartilhado que substitui uma planilha.">
-<script>window.__erros=[];addEventListener("error",e=>__erros.push((e.message||"falha ao carregar "+(e.target&&e.target.src||""))),true);addEventListener("unhandledrejection",e=>__erros.push(String(e.reason&&e.reason.message||e.reason)));
-addEventListener("load",()=>setTimeout(()=>{const l=document.getElementById("login");if(!l||l.hidden)return;const d=document.createElement("p");d.className="note";d.style.cssText="margin:8px 0 0;font-size:12px;text-align:left;word-break:break-all";d.textContent="Diagnóstico: supabase="+(!!window.supabase)+" · config="+(!!window.DIRAPS_CONFIG)+" · sessão salva="+Object.keys(localStorage).some(k=>k.includes("auth-token"))+" · erros: "+(__erros.join(" | ")||"nenhum");l.querySelector(".box").appendChild(d)},4000))</script>
 <script src="vendor/supabase.min.js"></script>
 <script>// Conexão com o banco compartilhado (Supabase — projeto "diraps-transferencia").
 // A chave "publishable" é feita para ficar no navegador; o acesso é controlado pelas políticas do banco.
