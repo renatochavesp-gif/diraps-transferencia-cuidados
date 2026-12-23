@@ -98,6 +98,8 @@ legend{font-weight:700;font-size:15px;padding:0 6px;margin-left:-6px;color:var(-
 .f.w2{grid-column:span 2}.f.full{grid-column:1/-1}
 @media(max-width:520px){.f.w2{grid-column:1/-1}}
 .f label{font-size:14px;font-weight:600;color:var(--mute)}
+.f.miss input,.f.miss select{border-color:var(--amber);background:var(--amber-s)}
+.f.miss label::after{content:' · pendente';color:var(--amber);font-weight:700}
 .f input,.f select,.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
 .f textarea{min-height:70px;resize:vertical}
 .with{display:flex;gap:6px}.with input{flex:1}
@@ -157,7 +159,8 @@ th{color:var(--mute);font-weight:600}
 <header><div class="hw">
   <div class="brand"><b>Transferência de cuidados</b><span>HRGu · tempo da admissão ao atendimento médico</span></div>
   <nav role="tablist">
-    <button role="tab" id="tab-reg" aria-selected="true">Registros</button>
+    <button role="tab" id="tab-ini" aria-selected="true">Início</button>
+    <button role="tab" id="tab-reg" aria-selected="false">Registros</button>
     <button role="tab" id="tab-pai" aria-selected="false">Painel</button>
     <button role="tab" id="tab-usu" aria-selected="false" hidden>Usuários</button>
   </nav>
@@ -166,11 +169,16 @@ th{color:var(--mute);font-weight:600}
 </div></header>
 
 <main>
-  <div class="banner"><b>Demonstração.</b> Todos que têm o link veem e editam os mesmos dados. Use apenas dados fictícios. Não registre dados reais de pacientes.</div>
+  <div class="banner"><b>Demonstração.</b> Use apenas dados fictícios. Não registre dados reais de pacientes.</div>
   <div class="banner" id="status" hidden></div>
 
-  <section id="v-reg">
+  <section id="v-ini">
+    <h2 class="headline" style="font-size:26px;margin-bottom:14px">Resumo</h2>
     <div class="live" id="live"></div>
+    <p class="note">Toque em um card para ver os registros correspondentes.</p>
+  </section>
+
+  <section id="v-reg" hidden>
     <div class="tools">
       <input type="search" id="busca" placeholder="Buscar por identificação, unidade, hipótese…" aria-label="Buscar">
       <div class="chips" id="fstatus"></div>
@@ -219,6 +227,7 @@ th{color:var(--mute);font-weight:600}
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dtitle">
   <div class="dh"><div style="margin-inline-end:auto"><h2 id="dtitle">Nova transferência</h2><div class="sig" id="dsig"></div></div><button class="btn sm" id="fechar">Fechar</button></div>
   <form class="db" id="form" autocomplete="off">
+    <div class="banner" id="dpend" hidden></div>
     <div class="clock">
       <div><div class="k">Admissão → atendimento médico</div><div class="v" id="ck1">—</div></div>
       <div><div class="k">Solicitação → admissão</div><div class="v" id="ck2">—</div></div>
@@ -323,7 +332,16 @@ const LONG=240; // 4 h: destaque em vermelho
 const solISO=r=>r.data&&r.hSol?`${r.data}T${r.hSol}`:'';
 const tPorta=r=>{const m=mins(r.admissao,r.atendimento);return m!=null&&m>=0&&m<7*1440?m:null};
 const tSol=r=>{const m=mins(solISO(r),r.admissao);return m!=null&&m>=0&&m<7*1440?m:null};
-const waiting=r=>!!r.admissao&&!r.atendimento&&r.status!=='Não atendido'&&r.status!=='Dados não encontrados';
+/* Pendência = qualquer campo obrigatório vazio. Campos de texto livre (dados extras, observações) e DN não contam.
+   Se o status for "Não atendido" ou "Dados não encontrados", admissão, atendimento e classificação não são exigidos. */
+const OBRIG=[['data','Data'],['hSol','Hora da solicitação'],['ident','Identificação'],['origem','Unidade de origem'],['receptora','Unidade receptora'],
+ ['faixa','Faixa etária'],['idade','Idade'],['grupo','Grupo de atendimento'],['hipotese','Hipótese diagnóstica'],['transporte','Meio de transporte'],
+ ['narp','Situação NARP'],['status','Status'],['classif','Classificação de risco'],['admissao','Hora da admissão'],['atendimento','Hora do atendimento médico'],
+ ['ciencia','Ciência/aceite da porta'],['ssvv','Encaminhamento com sinais vitais'],['esus','Registro no e-SUS'],['apsPor','Atendimento na APS por'],['manejo','Manejo na UBS']];
+const SEM_ATEND=['Não atendido','Dados não encontrados'];
+const faltando=r=>OBRIG.filter(([k])=>!(SEM_ATEND.includes(r.status)&&['admissao','atendimento','classif'].includes(k))&&!String(r[k]??'').trim());
+const pendencias=r=>faltando(r).map(([,l])=>l);
+const waiting=r=>pendencias(r).length>0;
 const waitingAdm=r=>!r.admissao&&!r.status&&r.data>=addDays(today(),-2);
 function addDays(s,n){const d=parseL(s);d.setDate(d.getDate()+n);return localISO(d).slice(0,10)}
 
@@ -401,9 +419,9 @@ async function remove(id){
 
 /* ---------- abas ---------- */
 let tab='reg';
-function show(t){if(t==='usu'&&!isAdmin)t='reg';tab=t;for(const k of ['reg','pai','usu']){$('tab-'+k).setAttribute('aria-selected',t===k);$('v-'+k).hidden=t!==k}
+function show(t){if(t==='usu'&&!isAdmin)t='ini';if(!['ini','reg','pai','usu'].includes(t))t='ini';tab=t;for(const k of ['ini','reg','pai','usu']){$('tab-'+k).setAttribute('aria-selected',t===k);$('v-'+k).hidden=t!==k}
   if(t==='pai')renderPainel();if(t==='usu')loadUsers();try{localStorage.setItem('tc-tab',t)}catch(e){}}
-$('tab-reg').onclick=()=>show('reg');$('tab-pai').onclick=()=>show('pai');$('tab-usu').onclick=()=>show('usu');
+$('tab-ini').onclick=()=>show('ini');$('tab-reg').onclick=()=>show('reg');$('tab-pai').onclick=()=>show('pai');$('tab-usu').onclick=()=>show('usu');
 
 /* ---------- usuários (somente admin) ---------- */
 let users=[];
@@ -428,7 +446,7 @@ $('ulista').addEventListener('change',async e=>{const c=e.target.closest('[data-
   const {error}=await sb.from('usuarios_autorizados').update({admin:c.checked}).eq('email',c.dataset.adm);
   if(error){c.checked=!c.checked;toast(error.message.includes('administrador')?'É preciso manter ao menos um administrador':'Não foi possível alterar: '+error.message);return}
   toast(c.checked?'Agora é administrador':'Deixou de ser administrador');
-  if(c.dataset.adm===(user?.email||'').toLowerCase()&&!c.checked){isAdmin=false;$('tab-usu').hidden=true;show('reg')}});
+  if(c.dataset.adm===(user?.email||'').toLowerCase()&&!c.checked){isAdmin=false;$('tab-usu').hidden=true;show('ini')}});
 $('ulista').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Confirmar remoção';return}
   const {error}=await sb.from('usuarios_autorizados').delete().eq('email',b.dataset.del);
@@ -436,7 +454,7 @@ $('ulista').addEventListener('click',async e=>{const b=e.target.closest('[data-d
   toast('Acesso removido');loadUsers()});
 
 /* ---------- registros ---------- */
-const SF=[['todos','Todos'],['aguardando','Atendimento pendente'],['atendido','Atendidos'],['nao','Não atendidos'],['incompleto','Sem status'],['busca','Busca ativa']];
+const SF=[['todos','Todos'],['aguardando','Com pendência'],['atendido','Atendidos'],['nao','Não atendidos'],['incompleto','Sem status'],['busca','Busca ativa']];
 let fst='todos',limit=60;
 $('fstatus').innerHTML=SF.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===fst}">${l}</button>`).join('');
 $('fstatus').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;fst=b.dataset.f;limit=60;for(const c of $('fstatus').children)c.setAttribute('aria-pressed',c===b);renderLista()};
@@ -446,13 +464,14 @@ function setDia(d){$('fdia').value=d||'';$('fhoje').setAttribute('aria-pressed',
 $('fdia').onchange=()=>setDia($('fdia').value);
 $('fhoje').onclick=()=>setDia($('fdia').value===today()?'':today());
 $('flimpa').onclick=()=>setDia('');
-$('live').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+$('live').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;show('reg');scrollTo(0,0);
   if(g==='hoje'){setFst('todos');setDia(today())}else{setDia('');setFst(g)}
-  $('lista').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+};
 $('maisbtn').onclick=()=>{limit+=60;renderLista()};
 
 function timerCell(r){
-  if(waiting(r))return `<div class="timer run"><b>Pendente</b><small>atendimento médico</small></div>`;
+  const p=pendencias(r);
+  if(p.length)return `<div class="timer run" title="${esc('Falta: '+p.join(', '))}"><b>Pendente</b><small>${p.length===1?esc(p[0]):p.length+' campos sem informação'}</small></div>`;
   const t=tPorta(r);
   if(t!=null)return `<div class="timer ${t>=LONG?'long':'ok'}"><b>${fmtDur(t)}</b><small>admissão → médico</small></div>`;
   if(!r.admissao&&!r.status)return `<div class="timer"><small>aguardando chegada</small></div>`;
@@ -498,7 +517,7 @@ function renderLive(){
   const mes=t.slice(0,7);
   $('live').innerHTML=`
    <button class="tile" type="button" data-go="todos"><div class="k">Total de transferências</div><div class="v">${rows.length}</div><div class="s">${rows.filter(r=>(r.data||'').startsWith(mes)).length} neste mês</div><div class="go">Ver todas</div></button>
-   <button class="tile wait" type="button" data-go="aguardando"><div class="k">Atendimento médico pendente</div><div class="v">${w.length}</div><div class="s">${w.length?'admitidos sem hora de atendimento':'nenhum pendente agora'}</div><div class="go">Ver pacientes</div></button>
+   <button class="tile wait" type="button" data-go="aguardando"><div class="k">Registros com pendência</div><div class="v">${w.length}</div><div class="s">${w.length?w.filter(r=>r.admissao&&!r.atendimento&&!SEM_ATEND.includes(r.status)).length+' sem hora do atendimento médico':'todos os registros completos'}</div><div class="go">Ver registros</div></button>
    <button class="tile" type="button" data-go="hoje"><div class="k">Solicitações hoje</div><div class="v">${hoje.length}</div><div class="s">${hoje.filter(r=>!r.admissao&&!r.status).length} ainda sem chegada</div></button>
    <button class="tile ba" type="button" data-go="busca"><div class="k">Busca ativa</div><div class="v">${ba.length}</div><div class="s">${ba.filter(r=>r.data===t).length} hoje</div><div class="go">Ver pacientes</div></button>
    <div class="tile"><div class="k">Atendidos hoje</div><div class="v">${at.length}</div><div class="s">${tt.length?'mediana '+fmtDur(med(tt))+' da admissão ao médico':'sem tempos hoje'}</div></div>`;
@@ -520,19 +539,23 @@ function openForm(id,draft){
     :`Será assinado por <b>${esc(initials(userName(user)))}</b> (${esc(userName(user))})`;
   $('delwrap').innerHTML=r?'<button class="btn sm danger" id="excluir" type="button">Excluir</button>':'';
   $('scrim').hidden=$('drawer').hidden=false;updClock();
+  updPend();
   setTimeout(()=>(r?$('status_'):$('ident')).focus(),50);
 }
 function closeForm(){editing=null;$('scrim').hidden=$('drawer').hidden=true}
 $('novo').onclick=()=>openForm('new');
 $('fechar').onclick=$('cancelar').onclick=$('scrim').onclick=closeForm;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeForm()});
-$('form').addEventListener('input',updClock);
+$('form').addEventListener('input',()=>{updClock();updPend()});
+function updPend(){const o=readForm();const miss=faltando(o).map(([k])=>fid(k));
+  for(const [k] of OBRIG){const el=$(fid(k));el&&el.closest('.f')?.classList.toggle('miss',miss.includes(fid(k)))}
+  const p=pendencias(o);$('dpend').hidden=!p.length;$('dpend').innerHTML=p.length?'<b>Pendências ('+p.length+'):</b> '+esc(p.join(', '))+'. O registro pode ser salvo assim e completado depois.':''}
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('drawer').addEventListener('click',e=>{
   const n=e.target.closest('[data-now]');
   if(n){const f=$(n.dataset.now);f.value=localISO(new Date());
     if(n.dataset.now==='atendimento'&&(!$('status_').value||$('status_').value==='Aguardando atendimento'))$('status_').value='Atendido';
-    if(n.dataset.now==='admissao'&&!$('atendimento').value&&!$('status_').value)$('status_').value='Aguardando atendimento';updClock()}
+    if(n.dataset.now==='admissao'&&!$('atendimento').value&&!$('status_').value)$('status_').value='Aguardando atendimento';updClock();updPend()}
   if(e.target.id==='excluir'){$('delwrap').innerHTML='<span class="confirm">Excluir este registro? <button class="btn sm danger" id="sim" type="button">Sim, excluir</button><button class="btn sm" id="nao" type="button">Não</button></span>'}
   if(e.target.id==='nao')$('delwrap').innerHTML='<button class="btn sm danger" id="excluir" type="button">Excluir</button>';
   if(e.target.id==='sim'){const id=editing;closeForm();remove(id).then(()=>toast('Registro excluído')).catch(err=>toast('Não foi possível excluir: '+(err.code||err)))}
@@ -799,7 +822,7 @@ $('xxls').onclick=async()=>{
 };
 
 function renderAll(){renderLive();renderLista();renderPainel()}
-let t0='reg';try{t0=localStorage.getItem('tc-tab')||'reg'}catch(e){}
+let t0='ini';
 show(t0);setPreset('tudo');
 }
 </script>
