@@ -287,8 +287,9 @@ th{color:var(--mute);font-weight:600}
 <div class="login" id="login"><div class="box">
   <h1>Transferência de cuidados</h1>
   <p>HRGu · tempo da admissão ao atendimento médico</p>
-  <button class="btn pri" id="entrar" type="button" style="width:100%">Entrar com Google</button>
+  <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23b</p>
 </div></div>
 
 <script>
@@ -384,8 +385,7 @@ function showAuth(u){
   user=u;$('login').hidden=!!u;$('who').hidden=!u;
   if(u){$('whoini').textContent=initials(userName(u));$('whoini').title=userName(u)+' · '+(u.email||'');if(!started){started=true;startData()}}
 }
-$('entrar').onclick=()=>{$('loginmsg').textContent='Abrindo o Google…';
-  location.assign(DIRAPS_CONFIG.supabaseUrl+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname))};
+$('entrar').href=(DIRAPS_CONFIG.supabaseUrl+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname));
 $('sair').onclick=async()=>{await sb.auth.signOut();location.reload()};
 if(sb){sb.auth.getSession().then(({data})=>showAuth(data.session?.user||null));
   sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>showAuth(s?.user||null),0));}
