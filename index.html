@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transferência de cuidados</title>
 <meta name="claude:search" content="Aplicativo para registrar transferências de cuidados de pacientes entre unidades de saúde, com formulário por seções, cronômetro automático da admissão até o atendimento médico e painel de gráficos com filtro por período. Funciona como um registro compartilhado que substitui uma planilha.">
+<script>window.__erros=[];addEventListener("error",e=>__erros.push((e.message||"falha ao carregar "+(e.target&&e.target.src||""))),true);addEventListener("unhandledrejection",e=>__erros.push(String(e.reason&&e.reason.message||e.reason)));
+addEventListener("load",()=>setTimeout(()=>{const l=document.getElementById("login");if(!l||l.hidden)return;const d=document.createElement("p");d.className="note";d.style.cssText="margin:8px 0 0;font-size:12px;text-align:left;word-break:break-all";d.textContent="Diagnóstico: supabase="+(!!window.supabase)+" · config="+(!!window.DIRAPS_CONFIG)+" · sessão salva="+Object.keys(localStorage).some(k=>k.includes("auth-token"))+" · erros: "+(__erros.join(" | ")||"nenhum");l.querySelector(".box").appendChild(d)},4000))</script>
 <script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -289,7 +291,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23d</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23e</p>
 </div></div>
 
 <script>
