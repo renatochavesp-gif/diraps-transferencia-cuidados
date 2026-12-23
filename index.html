@@ -289,7 +289,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23b</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23c</p>
 </div></div>
 
 <script>
@@ -350,7 +350,7 @@ function addDays(s,n){const d=parseL(s);d.setDate(d.getDate()+n);return localISO
 /* Banco compartilhado: Supabase (tabela public.registros). Configuração em config.js. */
 let rows=[],ready=false;
 const CFG=window.DIRAPS_CONFIG||{};
-const sb=window.supabase&&CFG.supabaseUrl?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
+const sb=window.supabase&&CFG.supabaseUrl?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'implicit',detectSessionInUrl:false,persistSession:true,lock:async(_n,_t,fn)=>await fn()}}):null;
 const sortKey=r=>(r.data||(r.admissao||'').slice(0,10))+'T'+(r.hSol||'')+(r.criadoEm||'');
 const ordered=()=>rows.slice().sort((a,b)=>sortKey(a)<sortKey(b)?-1:1);
 let numIdx=new Map();
@@ -387,7 +387,13 @@ function showAuth(u){
 }
 $('entrar').href=(DIRAPS_CONFIG.supabaseUrl+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname));
 $('sair').onclick=async()=>{await sb.auth.signOut();location.reload()};
-if(sb){sb.auth.getSession().then(({data})=>showAuth(data.session?.user||null));
+if(sb){(async()=>{
+    const h=new URLSearchParams(location.hash.slice(1));
+    if(h.get('access_token')){history.replaceState(null,'',location.pathname);
+      let error;try{({error}=await sb.auth.setSession({access_token:h.get('access_token'),refresh_token:h.get('refresh_token')}))}catch(e){error=e}
+      if(error)$('loginmsg').textContent='Não foi possível concluir o login: '+error.message}
+    else if(h.get('error_description')){history.replaceState(null,'',location.pathname);$('loginmsg').textContent='Login recusado: '+h.get('error_description')}
+    const {data}=await sb.auth.getSession();showAuth(data.session?.user||null)})();
   sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>showAuth(s?.user||null),0));}
 else note('Configuração do banco ausente (config.js).');
 
