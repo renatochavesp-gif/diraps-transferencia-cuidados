@@ -384,12 +384,11 @@ function showAuth(u){
   user=u;$('login').hidden=!!u;$('who').hidden=!u;
   if(u){$('whoini').textContent=initials(userName(u));$('whoini').title=userName(u)+' · '+(u.email||'');if(!started){started=true;startData()}}
 }
-$('entrar').onclick=async()=>{$('loginmsg').textContent='Abrindo o Google…';
-  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-  if(error)$('loginmsg').textContent='Não foi possível entrar: '+error.message};
+$('entrar').onclick=()=>{$('loginmsg').textContent='Abrindo o Google…';
+  location.assign(DIRAPS_CONFIG.supabaseUrl+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname))};
 $('sair').onclick=async()=>{await sb.auth.signOut();location.reload()};
 if(sb){sb.auth.getSession().then(({data})=>showAuth(data.session?.user||null));
-  sb.auth.onAuthStateChange((_e,s)=>showAuth(s?.user||null));}
+  sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>showAuth(s?.user||null),0));}
 else note('Configuração do banco ausente (config.js).');
 
 async function startData(){
