@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transferência de cuidados</title>
 <meta name="claude:search" content="Aplicativo para registrar transferências de cuidados de pacientes entre unidades de saúde, com formulário por seções, cronômetro automático da admissão até o atendimento médico e painel de gráficos com filtro por período. Funciona como um registro compartilhado que substitui uma planilha.">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -289,7 +289,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23c</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23d</p>
 </div></div>
 
 <script>
@@ -395,7 +395,7 @@ if(sb){(async()=>{
     else if(h.get('error_description')){history.replaceState(null,'',location.pathname);$('loginmsg').textContent='Login recusado: '+h.get('error_description')}
     const {data}=await sb.auth.getSession();showAuth(data.session?.user||null)})();
   sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>showAuth(s?.user||null),0));}
-else note('Configuração do banco ausente (config.js).');
+else{note('Configuração do banco ausente.');$('loginmsg').textContent='Não foi possível carregar o componente de login. Recarregue a página (Ctrl+F5).'}
 
 async function startData(){
   const {data:aut}=await sb.from('usuarios_autorizados').select('email,admin').eq('email',(user.email||'').toLowerCase()).maybeSingle();
@@ -593,7 +593,7 @@ $('salvar').onclick=async()=>{
 /* ---------- excel ---------- */
 const COLS=[['n°',r=>numIdx.get(r.id)],['mês',r=>r.data?+r.data.slice(5,7):''],['DATA','data'],['HORA SOLICITAÇÃO','hSol'],['IDENTIFICAÇÃO(CPF/SES/CNS)','ident'],['UNIDADE DE ORIGEM','origem'],['UNIDADE RECEPTORA','receptora'],['FAIXA ETÁRIA','faixa'],['IDADE','idade'],['DN','dn'],['GRUPO DE ATENDIMENTO','grupo'],['HIPÓTESE DIAGNÓSTICA','hipotese'],['Dados extras','extras'],['MEIO DE TRANSPORTE','transporte'],['SITUAÇÃO NARP','narp'],['STATUS','status'],['HORA  ADMISSÃO','admissao'],['CLASSIFICAÇÃO','classif'],['HORA  ATENDIMENTO MÉDICO','atendimento'],['TEMPO ADMISSÃO → ATENDIMENTO (min)',r=>tPorta(r)??''],['TEMPO SOLICITAÇÃO → ADMISSÃO (min)',r=>tSol(r)??''],['Observação de acesso','obsAcesso'],['BUSCA ATIVA','buscaAtiva'],['CIÊNCIA /ACEITE DA PORTA DE URGENCIA','ciencia'],['Preenchimento completo do encaminhamento com Sinais Vitais ( minímo 3 SSVVs)','ssvv'],['Há registro no ESUS do atendimento','esus'],['Atendimento na APS realizado por','apsPor'],['Foi realizado algum manejo (prescrição) na UBS','manejo'],['REGISTRO DE "FALTA DE MÉDICO NA UNIDADE"','faltaMedico'],['CASOS GRAVES - Ausência de compartilhamento com o médico','gravesSemComp'],['Observação','obs'],['INCLUÍDO POR','criadoPor'],['ALTERADO POR','alteradoPor']];
 let xlsxP=null;
-const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)}));
+const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)}));
 const fmtBR=s=>{const d=parseL(s);if(!d)return '';return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`+(s.length>10?` ${pad(d.getHours())}:${pad(d.getMinutes())}`:'')};
 $('exp').onclick=async()=>{
   try{
@@ -762,7 +762,7 @@ document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-ti
 let panelTables=[],panelInfo={};
 const libs={};
 const loadJS=u=>libs[u]||(libs[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(new Error('falha ao carregar biblioteca'))};document.head.append(s)}));
-const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const H2C='vendor/html2canvas.min.js',JSPDF='vendor/jspdf.umd.min.js';
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
 async function saveFile(filename,blob){
   const dl=await window.claude?.use?.('downloads');
