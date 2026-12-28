@@ -183,7 +183,8 @@ h2.sec{grid-column:1/-1;margin:14px 0 0;background:linear-gradient(90deg,light-d
 .capa .rx{position:absolute;right:50px;top:1390px;width:540px;text-align:left;background:#00000033;border-radius:90px 140px 120px 160px/120px 90px 150px 110px;padding:28px 40px 22px;color:#111}
 .capa .rx h3{font:700 26px Antonio,sans-serif;text-decoration:underline;margin:0 0 14px}.capa .rx ul{margin:0;padding-left:26px;font:700 24px/1.35 Antonio,sans-serif}.capa .rx small{display:block;text-align:center;font:400 13px Outfit,sans-serif;margin-top:8px}
 .capa .inst{position:absolute;left:62px;bottom:70px;text-align:left;font:700 20px/1.45 Outfit,sans-serif;color:#fff;margin:0}
-.txt p{font-size:17px;line-height:1.6;text-align:justify;margin:0 0 12px}
+.txt p{font-size:17px;line-height:1.6;text-align:justify;margin:0 0 12px;text-indent:2.5em}.txt p.m{text-indent:0}
+.intro b,.pill2 b,.big,h2.sec,.pg .pgh b,.capa .ct b,.capa h1,.capa .mes,.gw .gv,.pp+.big{text-shadow:1px 2px 3px #0000004d}.pill2 b{text-shadow:1px 2px 3px #00000066}
 .big{font-size:34px;font-weight:800;letter-spacing:-.02em}
 .pill2>*{min-width:0;overflow-wrap:anywhere}
 @media(max-width:560px){.hb{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto}.pill2 b{font-size:24px;padding:4px 14px}h2.sec{font-size:16px}.dn svg{width:140px}}
@@ -349,7 +350,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28b</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28c</p>
 </div></div>
 
 <script>
@@ -814,7 +815,7 @@ function renderPainel(){
   const at=l.filter(r=>r.status==='Atendido').length,dnf=l.filter(r=>r.status==='Dados não encontrados').length;
   const ba=l.filter(r=>r.buscaAtiva),baAt=ba.filter(r=>r.status==='Atendido').length;
   const d0=a||l.reduce((m,r)=>r.data&&r.data<m?r.data:m,'9999'),d1=b&&b<today()?b:(l.reduce((m,r)=>r.data>m?r.data:m,'')||b);
-  const du=N?diasUteis(d0,d1):0,mediaDia=du?Math.round(N/du):0;
+  const du=N?diasUteis(d0,d1):0,mediaDia=du?(N/du>=10?Math.round(N/du):+(N/du).toFixed(1)).toLocaleString('pt-BR'):0;
   const sv=simN(l,'ssvv'),es=simN(l,'esus'),mj=simN(l,'manejo');
   const conf=N?(pctN(sv,N)+pctN(es,N)+pctN(mj,N))/3:0;
   const tp=l.map(tPorta).filter(x=>x!=null),tt=l.map(tTotal).filter(x=>x!=null),ts=l.map(tSol).filter(x=>x!=null);
@@ -952,7 +953,7 @@ function gerarTexto(){
   const mesN=/^[a-zç]+ \d{4}$/.test(per)?per.split(' ')[0].toUpperCase():per;
   P.push('LEVANTAMENTO DE DADOS:\nInfo-Saúde; Fichas de Compartilhamento de Cuidados; PEC e-SUS APS; TrakCare; FUSION; SEI');
   P.push(`METODOLOGIA DE EXTRAÇÃO DOS DADOS:\nTotal de Atendimentos realizados pela APS Centro-Sul: Base de dados Info-Saúde. Filtros Utilizados: Atendimentos Individuais; mês ${mesN}; Nível Primário; Selecionado todas as UBS da Região Centro-Sul.${c.totAps!=null?` (${c.totAps})`:''}\nAtendimentos Realizados por enfermeiros e médicos na APS: Base de dados Info-Saúde. Filtros Utilizados: Atendimentos Individuais; mês ${mesN}; nível primário; UBS da Região Centro-Sul; CBO Enfermeiro da Estratégia de Saúde da Família, Médico da Estratégia de Saúde da Família, Enfermeiro, Médico de Família e Comunidade e Médico Residente.${c.totMe!=null?` (${c.totMe})`:''}\nData da consulta: ${fmtBR(today())}`);
-  return P.join('\n\n');
+  return P.join('\n\n').replace(/(^|[^\d,])1 casos/g,'$11 caso').replace(/(^|[^\d,])1 ocorrências/g,'$11 ocorrência').replace(/(^|[^\d,])1 compartilhamentos/g,'$11 compartilhamento').replace(/(^|[^\d,])1 acompanhamentos/g,'$11 acompanhamento');
 }
 $('xtxt').onclick=()=>{if(textoEditado==null)textoEditado=gerarTexto();$('txtarea').value=textoEditado;$('txtdlg').hidden=false;$('scrim').hidden=false;$('txtarea').focus()};
 const fecharTxt=()=>{$('txtdlg').hidden=true;$('scrim').hidden=true};
@@ -982,7 +983,7 @@ async function gerarPDF(){
      pagina(capa()),
      pagina(cabec()+clonar([...k.querySelectorAll('.intro,.pills')])+`<div class="charts">${clonar(pan)}</div>`),
      pagina(cabec()+`<h2 class="ah">Análise qualificada das transferências de cuidados</h2><div class="charts">${clonar(ana)}${clonar(tem)}</div>`),
-     pagina(cabec()+`<div class="txt">${(textoEditado??gerarTexto()).split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>').replace(/^(LEVANTAMENTO DE DADOS:|METODOLOGIA DE EXTRAÇÃO DOS DADOS:)/,'<b>$1</b>')}</p>`).join('')}</div>`)
+     pagina(cabec()+`<div class="txt">${(textoEditado??gerarTexto()).split(/\n{2,}/).map(p=>`<p${/^(LEVANTAMENTO|METODOLOGIA)/.test(p)?' class="m"':''}>${esc(p).replace(/\n/g,'<br>').replace(/^(LEVANTAMENTO DE DADOS:|METODOLOGIA DE EXTRAÇÃO DOS DADOS:)/,'<b>$1</b>')}</p>`).join('')}</div>`)
     ];
     await Promise.all(['700 20px Antonio','400 20px Outfit','500 20px Outfit','700 20px Outfit'].map(f=>document.fonts.load(f).catch(()=>{})));await document.fonts.ready;const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:[600,1500]});
     for(let i=0;i<pages.length;i++){
