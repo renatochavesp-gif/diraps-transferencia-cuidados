@@ -142,6 +142,28 @@ legend{font-weight:700;font-size:15px;padding:0 6px;margin-left:-6px;color:var(-
 .hb .tr{display:block;height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
 .hb .fl{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
 .hb .vl{font-weight:700;text-align:end;white-space:nowrap}
+:root{--g1:light-dark(#141414,#f0f0f0);--g2:light-dark(#5c5c5c,#a8a8a8);--g3:light-dark(#9c9c9c,#6e6e6e);--g4:light-dark(#d6d6d6,#3a3a3a);--g5:light-dark(#7a7a7a,#8a8a8a);--g6:light-dark(#bdbdbd,#555)}
+#hl{display:flex;flex-direction:column;align-items:center;background:light-dark(#3a3a3a,#22262d);color:#fff;border-radius:16px;padding:22px 16px;margin:0 0 16px}
+#hl .bt{font-size:clamp(30px,6vw,52px);font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1}#hl .bp{font-size:16px;font-weight:700;text-transform:uppercase;margin-top:6px}
+.resumo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px}.resumo h3{margin:0 0 6px;font-size:17px}.resumo ul{margin:0;padding-left:20px}.resumo li{margin:3px 0}
+.fn{font-size:12px;color:var(--mute);margin:8px 0 0}
+.pills{display:grid;gap:12px;margin-bottom:18px}
+.pill2{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 16px 10px 10px}
+.pill2 b{grid-row:span 2;background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--card);font-size:30px;font-weight:800;border-radius:999px;padding:4px 20px;min-width:3.2em;text-align:center}
+.pill2 span{font-weight:800;text-transform:uppercase;letter-spacing:.02em}.pill2 small{color:var(--mute);font-size:14px}
+h2.sec{grid-column:1/-1;margin:14px 0 0;background:linear-gradient(90deg,var(--g1),var(--g3) 70%,transparent);color:var(--card);border-radius:999px;padding:10px 22px;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.card h3{text-transform:uppercase;letter-spacing:.01em}
+.mono .fl{background:var(--g1)!important}
+.dn{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dn svg{width:170px;flex:none}.dnc{font-size:14px;font-weight:700;fill:var(--ink)}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px;flex:1;min-width:180px}.lg li{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center}.lg i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}.lg b{font-weight:700}.lg small{color:var(--mute);min-width:2.5em;text-align:end}
+.lg.row{margin-top:12px}
+.vb{display:flex;align-items:stretch;gap:10px;overflow-x:auto;padding-bottom:4px}
+.vc{flex:1 0 64px;max-width:110px;display:flex;flex-direction:column;align-items:center}.vt{height:220px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line)}.vc b{font-size:13px}.vt span{width:min(100%,46px);border-radius:4px 4px 0 0;min-height:2px}
+.vc small{font-size:11px;line-height:1.25;text-align:center;margin-top:6px;overflow-wrap:anywhere}
+.gw{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.gg{width:240px;flex:none}.gg text{font-size:30px;font-weight:800;fill:var(--ink)}
+.ppw{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.pp{display:flex;gap:2px;background:var(--g1);border-radius:999px;padding:8px 14px}.pp span{width:22px}.pp svg{width:22px;height:44px;fill:var(--g3);display:block}.pp .on svg{fill:var(--card)}.ppv{font-size:44px;font-weight:300}
+.bl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}.bl .b{border-radius:50%;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.2;border:1px solid var(--line)}
+.big{font-size:34px;font-weight:800;letter-spacing:-.02em}
 .cols{display:flex;align-items:flex-end;gap:2px;height:200px;border-bottom:1px solid var(--line);position:relative}
 .cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default;position:relative}
 .cols .c span{display:block;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
@@ -223,7 +245,7 @@ th{color:var(--mute);font-weight:600}
       <div class="f"><label for="pori">Unidade de origem</label><select id="pori"></select></div>
       <div class="f"><label for="pcla">Classificação</label><select id="pcla"></select></div>
     </div>
-    <div class="xbar"><button class="btn sm" id="xpdf">Exportar painel em PDF</button><button class="btn sm" id="xxls">Dados dos gráficos em Excel</button><span class="note" id="xnote"></span></div>
+    <div class="xbar"><button class="btn sm" id="xpdf">Exportar boletim em PDF</button><button class="btn sm" id="xxls">Dados dos gráficos em Excel</button><span class="note" id="xnote"></span></div>
     <div id="xtop"><h2 class="headline" id="hl"></h2><p class="note" id="fsum" style="margin:-10px 0 16px"></p>
     <div class="kpis" id="kpis"></div></div>
     <div class="charts" id="charts"></div>
@@ -238,6 +260,7 @@ th{color:var(--mute);font-weight:600}
     <div class="clock">
       <div><div class="k">Admissão → atendimento médico</div><div class="v" id="ck1">—</div></div>
       <div><div class="k">Solicitação → admissão</div><div class="v" id="ck2">—</div></div>
+      <div><div class="k">Solicitação → atendimento médico</div><div class="v" id="ck3">—</div></div>
     </div>
 
     <fieldset><legend>Solicitação</legend><div class="grid">
@@ -296,7 +319,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-23f</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28</p>
 </div></div>
 
 <script>
@@ -340,6 +363,7 @@ const LONG=240; // 4 h: destaque em vermelho
 const solISO=r=>r.data&&r.hSol?`${r.data}T${r.hSol}`:'';
 const tPorta=r=>{const m=mins(r.admissao,r.atendimento);return m!=null&&m>=0&&m<7*1440?m:null};
 const tSol=r=>{const m=mins(solISO(r),r.admissao);return m!=null&&m>=0&&m<7*1440?m:null};
+const tTotal=r=>{const m=mins(solISO(r),r.atendimento);return m!=null&&m>=0&&m<7*1440?m:null}; // solicitação → atendimento médico
 /* Pendência = qualquer campo obrigatório vazio. Campos de texto livre (dados extras, observações) e DN não contam.
    Se o status for "Não atendido" ou "Dados não encontrados", admissão, atendimento e classificação não são exigidos. */
 const OBRIG=[['data','Data'],['hSol','Hora da solicitação'],['ident','Identificação'],['origem','Unidade de origem'],['receptora','Unidade receptora'],
@@ -485,7 +509,7 @@ function timerCell(r){
   const p=pendencias(r);
   if(p.length)return `<div class="timer run" title="${esc('Falta: '+p.join(', '))}"><b>Pendente</b><small>${p.length===1?esc(p[0]):p.length+' campos sem informação'}</small></div>`;
   const t=tPorta(r);
-  if(t!=null)return `<div class="timer ${t>=LONG?'long':'ok'}"><b>${fmtDur(t)}</b><small>admissão → médico</small></div>`;
+  if(t!=null)return `<div class="timer ${t>=LONG?'long':'ok'}"><b>${fmtDur(t)}</b><small>admissão → médico${tTotal(r)!=null?'<br>solicitação → médico '+fmtDur(tTotal(r)):''}</small></div>`;
   if(!r.admissao&&!r.status)return `<div class="timer"><small>aguardando chegada</small></div>`;
   return `<div class="timer"><small>${esc(r.status||'sem tempo')}</small></div>`;
 }
@@ -583,6 +607,10 @@ function updClock(){
   if(s&&o.admissao){c2.textContent=fmtDur(mins(s,o.admissao));c2.className='v'}
   else if(s){c2.textContent='Pendente';c2.className='v run'}
   else c2.textContent='—';
+  const c3=$('ck3');
+  if(s&&o.atendimento){const m=mins(s,o.atendimento);c3.textContent=fmtDur(m);c3.className='v'+(m>=LONG?' long':'')}
+  else if(s){c3.textContent='Pendente';c3.className='v run'}
+  else{c3.textContent='—';c3.className='v'}
 }
 $('salvar').onclick=async()=>{
   const o=readForm();
@@ -598,7 +626,7 @@ $('salvar').onclick=async()=>{
 };
 
 /* ---------- excel ---------- */
-const COLS=[['n°',r=>numIdx.get(r.id)],['mês',r=>r.data?+r.data.slice(5,7):''],['DATA','data'],['HORA SOLICITAÇÃO','hSol'],['IDENTIFICAÇÃO(CPF/SES/CNS)','ident'],['UNIDADE DE ORIGEM','origem'],['UNIDADE RECEPTORA','receptora'],['FAIXA ETÁRIA','faixa'],['IDADE','idade'],['DN','dn'],['GRUPO DE ATENDIMENTO','grupo'],['HIPÓTESE DIAGNÓSTICA','hipotese'],['Dados extras','extras'],['MEIO DE TRANSPORTE','transporte'],['SITUAÇÃO NARP','narp'],['STATUS','status'],['HORA  ADMISSÃO','admissao'],['CLASSIFICAÇÃO','classif'],['HORA  ATENDIMENTO MÉDICO','atendimento'],['TEMPO ADMISSÃO → ATENDIMENTO (min)',r=>tPorta(r)??''],['TEMPO SOLICITAÇÃO → ADMISSÃO (min)',r=>tSol(r)??''],['Observação de acesso','obsAcesso'],['BUSCA ATIVA','buscaAtiva'],['CIÊNCIA /ACEITE DA PORTA DE URGENCIA','ciencia'],['Preenchimento completo do encaminhamento com Sinais Vitais ( minímo 3 SSVVs)','ssvv'],['Há registro no ESUS do atendimento','esus'],['Atendimento na APS realizado por','apsPor'],['Foi realizado algum manejo (prescrição) na UBS','manejo'],['REGISTRO DE "FALTA DE MÉDICO NA UNIDADE"','faltaMedico'],['CASOS GRAVES - Ausência de compartilhamento com o médico','gravesSemComp'],['Observação','obs'],['INCLUÍDO POR','criadoPor'],['ALTERADO POR','alteradoPor']];
+const COLS=[['n°',r=>numIdx.get(r.id)],['mês',r=>r.data?+r.data.slice(5,7):''],['DATA','data'],['HORA SOLICITAÇÃO','hSol'],['IDENTIFICAÇÃO(CPF/SES/CNS)','ident'],['UNIDADE DE ORIGEM','origem'],['UNIDADE RECEPTORA','receptora'],['FAIXA ETÁRIA','faixa'],['IDADE','idade'],['DN','dn'],['GRUPO DE ATENDIMENTO','grupo'],['HIPÓTESE DIAGNÓSTICA','hipotese'],['Dados extras','extras'],['MEIO DE TRANSPORTE','transporte'],['SITUAÇÃO NARP','narp'],['STATUS','status'],['HORA  ADMISSÃO','admissao'],['CLASSIFICAÇÃO','classif'],['HORA  ATENDIMENTO MÉDICO','atendimento'],['TEMPO ADMISSÃO → ATENDIMENTO (min)',r=>tPorta(r)??''],['TEMPO SOLICITAÇÃO → ADMISSÃO (min)',r=>tSol(r)??''],['TEMPO SOLICITAÇÃO → ATENDIMENTO MÉDICO (min)',r=>tTotal(r)??''],['Observação de acesso','obsAcesso'],['BUSCA ATIVA','buscaAtiva'],['CIÊNCIA /ACEITE DA PORTA DE URGENCIA','ciencia'],['Preenchimento completo do encaminhamento com Sinais Vitais ( minímo 3 SSVVs)','ssvv'],['Há registro no ESUS do atendimento','esus'],['Atendimento na APS realizado por','apsPor'],['Foi realizado algum manejo (prescrição) na UBS','manejo'],['REGISTRO DE "FALTA DE MÉDICO NA UNIDADE"','faltaMedico'],['CASOS GRAVES - Ausência de compartilhamento com o médico','gravesSemComp'],['Observação','obs'],['INCLUÍDO POR','criadoPor'],['ALTERADO POR','alteradoPor']];
 let xlsxP=null;
 const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)}));
 const fmtBR=s=>{const d=parseL(s);if(!d)return '';return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`+(s.length>10?` ${pad(d.getHours())}:${pad(d.getMinutes())}`:'')};
@@ -678,6 +706,55 @@ function hbars(items,{fmt=v=>v,max,dots}={}){
   const mx=max||Math.max(1,...items.map(i=>i[1]));
   return `<div class="hb">${items.map(([l,v,t])=>`<span class="lb" title="${esc(l)}">${dots?`<span class="dot ${esc(l)}"></span>`:''}${esc(l)}</span><span class="tr" data-tip="${esc(t||l+': '+fmt(v))}"><span class="fl" style="width:${(v/mx*100).toFixed(1)}%"></span></span><span class="vl">${esc(fmt(v))}</span>`).join('')}</div>`;
 }
+/* ---------- gráficos no formato do boletim (tons de cinza) ---------- */
+const TONS=['var(--g1)','var(--g3)','var(--g2)','var(--g4)','var(--g5)','var(--g6)'];
+const pctN=(a,b)=>b?a*100/b:0;
+const pctF=(a,b,d=1)=>b?(a*100/b).toFixed(d).replace('.',',')+'%':'—';
+// rosca com legenda; itens [nome, n]
+function donut(items,center=''){
+  const tot=items.reduce((s,x)=>s+x[1],0);if(!tot)return '<p class="note">Sem dados no período.</p>';
+  const R=70,r=44,C=90;let a0=-Math.PI/2;
+  const arc=(a,b)=>{const L=b-a>Math.PI?1:0,p=(t,rr)=>[C+rr*Math.cos(t),C+rr*Math.sin(t)];const [x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);return `M${x1},${y1}A${R},${R} 0 ${L} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${L} 0 ${x4},${y4}Z`};
+  const segs=items.map(([n,v],i)=>{const a1=a0+v/tot*2*Math.PI;const d=v===tot?`M${C},${C-R}A${R},${R} 0 1 1 ${C-.01},${C-R}L${C-.01},${C-r}A${r},${r} 0 1 0 ${C},${C-r}Z`:arc(a0,a1);a0=a1;
+    return `<path d="${d}" fill="${TONS[i%TONS.length]}" stroke="var(--card)" stroke-width="2" data-tip="${esc(n)}: ${v} (${pctF(v,tot)})"/>`}).join('');
+  return `<div class="dn"><svg viewBox="0 0 180 180" role="img" aria-label="${esc(items.map(([n,v])=>n+' '+pctF(v,tot)).join(', '))}">${segs}${center?`<text x="90" y="96" text-anchor="middle" class="dnc">${esc(center)}</text>`:''}</svg>
+   <ul class="lg">${items.map(([n,v],i)=>`<li><i style="background:${TONS[i%TONS.length]}"></i><span>${esc(n)}</span><b>${pctF(v,tot)}</b><small>${v}</small></li>`).join('')}</ul></div>`;
+}
+// barras verticais com valor no topo
+function vbars(items){
+  if(!items.length)return '<p class="note">Sem dados no período.</p>';
+  const mx=Math.max(1,...items.map(x=>x[1]));
+  return `<div class="vb">${items.map(([n,v],i)=>`<div class="vc" data-tip="${esc(n)}: ${v}"><div class="vt"><b>${v}</b><span style="height:${(v/mx*85).toFixed(1)}%;background:${i%2?'var(--g3)':'var(--g1)'}"></span></div><small>${esc(n)}</small></div>`).join('')}</div>`;
+}
+// barras horizontais em cinza escuro
+const hbarsG=(items,o)=>`<div class="mono">${hbars(items,o)}</div>`;
+// meio círculo
+function gauge(v,tot){
+  const p=tot?v/tot:0,R=90,r=58,C=100,t=Math.PI*(1-p);
+  const pt=(a,rr)=>[C+rr*Math.cos(a),C-rr*Math.sin(a)];
+  const [x1,y1]=pt(Math.PI,R),[x2,y2]=pt(t,R),[x3,y3]=pt(t,r),[x4,y4]=pt(Math.PI,r);
+  const full=`M${C-R},${C}A${R},${R} 0 0 1 ${C+R},${C}L${C+r},${C}A${r},${r} 0 0 0 ${C-r},${C}Z`;
+  const part=p>0?`M${x1},${y1}A${R},${R} 0 0 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 0 0 ${x4},${y4}Z`:'';
+  return `<svg viewBox="0 0 200 108" class="gg" role="img" aria-label="${pctF(v,tot)}"><path d="${full}" fill="var(--g4)"/><path d="${part}" fill="var(--g1)"/><text x="100" y="100" text-anchor="middle">${pctF(v,tot)}</text></svg>`;
+}
+// 10 pessoas
+const PESSOA='<svg viewBox="0 0 24 48" aria-hidden="true"><circle cx="12" cy="6" r="5"/><path d="M5 14h14a3 3 0 0 1 3 3v13h-4v16h-4V33h-4v13H6V30H2V17a3 3 0 0 1 3-3z"/></svg>';
+function pessoas(v,tot){const k=tot?Math.round(v/tot*10):0;return `<div class="pp" role="img" aria-label="${pctF(v,tot)}">${Array.from({length:10},(_,i)=>`<span class="${i<k?'on':''}">${PESSOA}</span>`).join('')}</div>`}
+// bolhas de área proporcional
+function bolhas(items){
+  const tot=items.reduce((s,x)=>s+x[1],0);if(!tot)return '<p class="note">Sem dados no período.</p>';
+  const mx=Math.max(...items.map(x=>x[1]));
+  return `<div class="bl">${items.map(([n,v],i)=>{const d=Math.max(36,Math.round(180*Math.sqrt(v/mx)));return `<div class="b" style="width:${d}px;height:${d}px;background:${TONS[i%TONS.length]};color:${i%TONS.length===0||i%TONS.length===2?'var(--card)':'var(--ink)'}" data-tip="${esc(n)}: ${v} (${pctF(v,tot)})">${d>70?`<span>${esc(n)}<br><b>${pctF(v,tot)}</b></span>`:''}</div>`}).join('')}</div>
+   <ul class="lg" style="margin-top:12px">${items.map(([n,v],i)=>`<li><i style="background:${TONS[i%TONS.length]}"></i><span>${esc(n)}</span><b>${pctF(v,tot)}</b><small>${v}</small></li>`).join('')}</ul>`;
+}
+const diasUteis=(a,b)=>{let n=0;for(let d=a;d&&d<=b;d=addDays(d,1)){const w=new Date(d+'T12:00').getDay();if(w&&w<6)n++}return n};
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const perTitulo=(a,b)=>{if(a&&b&&a.slice(8)==='01'&&a.slice(0,7)===b.slice(0,7)){const m=+a.slice(5,7);const fim=addDays(`${a.slice(0,7)}-01`,40).slice(0,7)+'-01';if(b===addDays(fim,-1)||b===today())return `${MESES[m-1]} ${a.slice(0,4)}`}
+  return a||b?`${a?fmtBR(a):'início'} a ${b?fmtBR(b):'hoje'}`:'todo o período'};
+const ordemSN=['SIM','NÃO','NÃO SE APLICA'];
+const contaSN=(l,k)=>{const c=count(l,k);return c.sort((x,y)=>{const i=ordemSN.indexOf(String(x[0]).toUpperCase()),j=ordemSN.indexOf(String(y[0]).toUpperCase());return (i<0?9:i)-(j<0?9:j)})};
+const simN=(l,k)=>l.filter(r=>String(r[k]).toUpperCase()==='SIM').length;
+
 function renderPainel(){
   if(!ready||tab!=='pai')return;
   fillSel('prec',uniq('receptora',OPT.receptora.slice(0,9)),'Todas');
@@ -685,80 +762,72 @@ function renderPainel(){
   fillSel('pcla',OPT.classif,'Todas');
   const a=$('pde').value,b=$('pate').value,rc=$('prec').value,oc=$('pori').value,cc=$('pcla').value;
   const l=rows.filter(r=>(!a||r.data>=a)&&(!b||r.data<=b)&&(!rc||r.receptora===rc)&&(!oc||r.origem===oc)&&(!cc||r.classif===cc));
-  const tp=l.map(tPorta).filter(x=>x!=null),ts=l.map(tSol).filter(x=>x!=null);
-  const at=l.filter(r=>r.status==='Atendido').length,na=l.filter(r=>r.status==='Não atendido').length;
-  const md=med(tp);
-  const per=a||b?`${a?fmtBR(a):'início'} a ${b?fmtBR(b):'hoje'}`:'todo o período';
-  $('hl').textContent=l.length?`${l.length} transferências em ${per}; da admissão ao médico, a mediana foi ${fmtDur(md)}.`:'Nenhuma transferência neste período.';
-  const over=tp.filter(x=>x>=LONG).length;
-  $('kpis').innerHTML=[
-   ['Transferências',l.length,`${na} não atendidas`],
-   ['Atendidas',pct(at,l.length),`${at} de ${l.length}`],
-   ['Admissão → médico (mediana)',fmtDur(md),tp.length?`90% em até ${fmtDur(p90(tp))} · ${tp.length} com tempo`:'sem tempos'],
-   ['Esperas de 4 h ou mais',over,pct(over,tp.length)+' dos atendidos com tempo'],
-   ['Solicitação → admissão (mediana)',fmtDur(med(ts)),ts.length?`${ts.length} com horários`:'sem horários']
-  ].map(([k,v,s])=>`<div class="tile"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
-  if(!l.length){$('charts').innerHTML='';panelTables=[];return}
-
-  // volume por dia
-  const days=[];const d0=a||l.reduce((m,r)=>r.data&&r.data<m?r.data:m,'9999'),d1=b||l.reduce((m,r)=>r.data>m?r.data:m,'');
-  let span=0;for(let d=d0;d<=d1&&span<400;d=addDays(d,1),span++)days.push(d);
-  const byDay=new Map(days.map(d=>[d,{n:0,t:[]}]));for(const r of l){const x=byDay.get(r.data);if(x){x.n++;const t=tPorta(r);if(t!=null)x.t.push(t)}}
-  let vol='';
-  if(days.length>1&&days.length<=93){
-    const mx=Math.max(1,...[...byDay.values()].map(v=>v.n));const step=Math.ceil(days.length/12);
-    vol=`<div class="card wide"><h3>Transferências por dia</h3><p class="sub">Passe o cursor sobre a barra para ver o dia e a mediana de tempo</p>
-     <div class="cols">${days.map(d=>{const v=byDay.get(d);return `<div class="c${v.n?'':' zero'}" data-tip="${fmtBR(d)}: ${v.n} transferências${v.t.length?' · mediana '+fmtDur(med(v.t)):''}"><span style="height:${(v.n/mx*100).toFixed(1)}%"></span></div>`}).join('')}</div>
-     <div class="xax">${days.map((d,i)=>`<span>${i%step?'':fmtDate(d)}</span>`).join('')}</div></div>`;
-  }else if(days.length>93){
-    const mm=new Map();for(const r of l){const k=(r.data||'').slice(0,7);if(k)mm.set(k,(mm.get(k)||0)+1)}
-    vol=`<div class="card wide"><h3>Transferências por mês</h3><p class="sub">Total de registros por mês</p>${hbars([...mm].sort(),{})}</div>`;
-  }
-  // tempo por unidade receptora
-  const byRec=new Map();for(const r of l){const t=tPorta(r);if(t==null)continue;const k=r.receptora||'Não informado';(byRec.get(k)||byRec.set(k,[]).get(k)).push(t)}
-  const recItems=[...byRec].map(([k,v])=>[k,med(v),`${k}: mediana ${fmtDur(med(v))} em ${v.length} atendimentos`]).sort((x,y)=>y[1]-x[1]);
-  // distribuição
-  const bins=[['Até 30 min',0,30],['30 min a 1 h',30,60],['1 h a 2 h',60,120],['2 h a 4 h',120,240],['4 h ou mais',240,1e9]];
-  const binItems=bins.map(([n,lo,hi])=>[n,tp.filter(x=>x>=lo&&x<hi).length]);
-  // por classificação
-  const byCl=new Map();for(const r of l){const k=r.classif||'Não informado';const x=byCl.get(k)||{n:0,t:[]};x.n++;const t=tPorta(r);if(t!=null)x.t.push(t);byCl.set(k,x)}
-  const clItems=CLS_ORDER.filter(k=>byCl.has(k)).map(k=>{const x=byCl.get(k);return [k,x.n,`${k}: ${x.n} pacientes${x.t.length?' · mediana '+fmtDur(med(x.t)):''}`]});
-  const clTime=CLS_ORDER.filter(k=>byCl.get(k)?.t.length).map(k=>[k,med(byCl.get(k).t)]);
-  // qualidade
-  const q=(k,v='SIM')=>{const base=l.filter(r=>r[k]);return [base.filter(r=>r[k]===v).length,base.length]};
-  const Q=[['Encaminhamento com sinais vitais completos',...q('ssvv')],['Registro no e-SUS',...q('esus')],['Manejo/prescrição na UBS',...q('manejo')],['Ciência/aceite da porta de urgência',...q('ciencia')]];
-  const flags=[['Busca ativa',l.filter(r=>r.buscaAtiva).length],['Falta de médico na unidade',l.filter(r=>r.faltaMedico).length],['Casos graves sem compartilhamento',l.filter(r=>r.gravesSemComp).length]];
-  const tbl=(title,items,fmt=v=>v)=>`<details class="noexp"><summary>Ver em tabela</summary><table><thead><tr><th>${title}</th><th>Valor</th></tr></thead><tbody>${items.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(fmt(v))}</td></tr>`).join('')}</tbody></table></details>`;
-  const top=(k,n=10)=>{const c=count(l,k);return c.length>n?[...c.slice(0,n),['Outras',c.slice(n).reduce((s,x)=>s+x[1],0)]]:c};
-  const origemShort=r=>(r.origem||'').split(' - ')[0];
+  const per=perTitulo(a,b);
   const fsum=[rc&&'Unidade receptora: '+rc,oc&&'Origem: '+oc,cc&&'Classificação: '+cc].filter(Boolean).join(' · ');
-  $('fsum').textContent=fsum;
   panelInfo={periodo:per,filtros:fsum,total:l.length};
-  const dayRows=days.length<=93?days.map(d=>{const v=byDay.get(d);return [fmtBR(d),v.n,v.t.length?med(v.t):'']}):[];
+  const N=l.length;
+  const at=l.filter(r=>r.status==='Atendido').length,dnf=l.filter(r=>r.status==='Dados não encontrados').length;
+  const ba=l.filter(r=>r.buscaAtiva),baAt=ba.filter(r=>r.status==='Atendido').length;
+  const d0=a||l.reduce((m,r)=>r.data&&r.data<m?r.data:m,'9999'),d1=b&&b<today()?b:(l.reduce((m,r)=>r.data>m?r.data:m,'')||b);
+  const du=N?diasUteis(d0,d1):0,mediaDia=du?Math.round(N/du):0;
+  const sv=simN(l,'ssvv'),es=simN(l,'esus'),mj=simN(l,'manejo');
+  const conf=N?(pctN(sv,N)+pctN(es,N)+pctN(mj,N))/3:0;
+  const tp=l.map(tPorta).filter(x=>x!=null),tt=l.map(tTotal).filter(x=>x!=null),ts=l.map(tSol).filter(x=>x!=null);
+  const f1=v=>v.toFixed(1).replace('.',',')+'%';
+
+  $('hl').innerHTML=`<span class="bt">Boletim</span><span class="bp">${esc(per)}</span>`;
+  $('fsum').textContent=fsum;
+  $('kpis').innerHTML=N?`<div class="resumo"><h3>Resumo executivo</h3><ul>
+     <li><b>${N}</b> transferências de cuidados para portas de emergência;</li>
+     <li>Média diária de <b>${mediaDia}</b> acompanhamentos (${du} dias úteis);</li>
+     <li><b>${pctF(at,N)}</b> das transferências atendidas pelas portas de emergência;</li>
+     <li><b>${f1(conf)}</b> de conformidade nos encaminhamentos*.</li></ul>
+     <p class="fn">*Média dos percentuais de sinais vitais completos (${pctF(sv,N)}), registro no e-SUS (${pctF(es,N)}) e manejo prévio (${pctF(mj,N)}).</p></div>
+   <div class="pills">
+     <div class="pill2"><b>${N}</b><span>Compartilhamentos de cuidados</span><small>Das UBS, CAPS e Policlínica para as portas de emergência</small></div>
+     <div class="pill2"><b>${ba.length}</b><span>Buscas ativas</span><small>${ba.length?`${pctF(ba.length,N)} dos casos monitorados; ${pctF(baAt,ba.length)} (${baAt}) com atendimento`:'Nenhuma no período'}</small></div>
+     <div class="pill2"><b>${N}</b><span>Casos monitorados</span><small>Média de ${mediaDia} casos por dia útil</small></div>
+   </div>`:'<p class="note">Nenhuma transferência neste período.</p>';
+  if(!N){$('charts').innerHTML='';panelTables=[];return}
+
+  const origemCurta=r=>(r.origem||'').split(' - ')[0];
+  const orig=count(l,origemCurta).sort((x,y)=>x[0].localeCompare(y[0],'pt'));
+  const faixa=count(l,'faixa'),grupo=count(l,'grupo'),dest=count(l,'receptora'),transp=count(l,'transporte');
+  const tipo=count(l,'hipotese').sort((x,y)=>x[0].localeCompare(y[0],'pt'));
+  const aps=count(l,'apsPor');
+  const stat=[['Atendidos',at],['Sem registro de prontuário ou atendimento médico',N-at]];
+  const bins=[['Até 30 min',0,30],['30 min a 1 h',30,60],['1 h a 2 h',60,120],['2 h a 4 h',120,240],['4 h ou mais',240,1e9]];
+  const binT=bins.map(([n,lo,hi])=>[n,tt.filter(x=>x>=lo&&x<hi).length]);
+  const binP=bins.map(([n,lo,hi])=>[n,tp.filter(x=>x>=lo&&x<hi).length]);
+  const tbl=(title,items)=>`<details class="noexp"><summary>Ver em tabela</summary><table><thead><tr><th>${title}</th><th>Quantidade</th></tr></thead><tbody>${items.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></details>`;
+  const card=(t,body,cls='')=>`<div class="card ${cls}"><h3>${t}</h3>${body}</div>`;
+
   panelTables=[
-   ['Resumo',['Indicador','Valor'],[['Período',per],['Filtros',fsum||'nenhum'],['Transferências',l.length],['Atendidas',at],['Não atendidas',na],['Mediana admissão→médico (min)',md??''],['P90 admissão→médico (min)',p90(tp)??''],['Esperas de 4 h ou mais',over],['Mediana solicitação→admissão (min)',med(ts)??'']]],
-   ['Por dia',['Dia','Transferências','Mediana admissão→médico (min)'],dayRows],
-   ['Tempo por receptora',['Unidade receptora','Mediana (min)','Atendimentos com tempo'],[...byRec].map(([k,v])=>[k,med(v),v.length])],
-   ['Faixas de espera',['Faixa','Atendimentos'],binItems],
-   ['Classificação',['Classificação','Pacientes','Mediana espera (min)'],CLS_ORDER.filter(k=>byCl.has(k)).map(k=>{const x=byCl.get(k);return [k,x.n,x.t.length?med(x.t):'']})],
-   ['Origem',['Unidade de origem','Transferências'],count(l,'origem')],
-   ['Hipótese',['Hipótese diagnóstica','Transferências'],count(l,'hipotese')],
-   ['Grupo',['Grupo de atendimento','Transferências'],count(l,'grupo')],
-   ['Faixa etária',['Faixa etária','Transferências'],count(l,'faixa')],
-   ['Transporte',['Meio de transporte','Transferências'],count(l,'transporte')],
-   ['Qualidade APS',['Indicador','SIM','Preenchidos','%'],[...Q.map(([n,s,t])=>[n,s,t,t?Math.round(s*100/t):'']),...flags.map(([n,v])=>[n,v,l.length,l.length?Math.round(v*100/l.length):''])]]
+   ['Resumo',['Indicador','Valor'],[['Período',per],['Filtros',fsum||'nenhum'],['Transferências',N],['Dias úteis',du],['Média diária',mediaDia],['Atendidas',at],['% atendidas',N?+(at*100/N).toFixed(1):''],['Dados não encontrados',dnf],['Buscas ativas',ba.length],['Buscas ativas com atendimento',baAt],['% sinais vitais completos',+pctN(sv,N).toFixed(1)],['% registro e-SUS',+pctN(es,N).toFixed(1)],['% manejo prévio',+pctN(mj,N).toFixed(1)],['% conformidade',+conf.toFixed(1)],['Mediana solicitação→médico (min)',med(tt)??''],['Mediana admissão→médico (min)',med(tp)??''],['Mediana solicitação→admissão (min)',med(ts)??'']]],
+   ['Unidades solicitantes',['Unidade','Transferências'],orig],['Faixa etária',['Faixa','Transferências'],faixa],['Grupos clínicos',['Grupo','Transferências'],grupo],
+   ['Tipologia',['Hipótese diagnóstica','Transferências'],tipo],['Unidade de destino',['Unidade','Transferências'],dest],['Transporte',['Meio','Transferências'],transp],
+   ['Sinais vitais',['Resposta','Transferências'],contaSN(l,'ssvv')],['Manejo prévio',['Resposta','Transferências'],contaSN(l,'manejo')],['Registro e-SUS',['Resposta','Transferências'],contaSN(l,'esus')],
+   ['APS realizado por',['Profissional','Transferências'],aps],['Tempos',['Faixa','Solicitação→médico','Admissão→médico'],bins.map((x,i)=>[x[0],binT[i][1],binP[i][1]])]
   ];
-  $('charts').innerHTML=vol+`
-   <div class="card"><h3>Tempo da admissão ao médico por unidade receptora</h3><p class="sub">Mediana em cada unidade, apenas pacientes com os dois horários</p>${recItems.length?hbars(recItems,{fmt:fmtDur}):'<p class="note">Sem tempos registrados.</p>'}${tbl('Unidade',recItems,fmtDur)}</div>
-   <div class="card"><h3>Quanto tempo os pacientes esperaram</h3><p class="sub">Atendimentos por faixa de espera entre admissão e médico</p>${hbars(binItems)}${tbl('Faixa',binItems)}</div>
-   <div class="card"><h3>Classificação de risco</h3><p class="sub">Pacientes por cor; passe o cursor para ver a mediana de espera</p>${hbars(clItems,{dots:true})}${tbl('Classificação',clItems)}</div>
-   <div class="card"><h3>Espera por classificação de risco</h3><p class="sub">Mediana da admissão ao médico</p>${clTime.length?hbars(clTime,{fmt:fmtDur,dots:true}):'<p class="note">Sem tempos registrados.</p>'}${tbl('Classificação',clTime,fmtDur)}</div>
-   <div class="card"><h3>Unidades de origem</h3><p class="sub">UBS que mais encaminharam no período</p>${hbars(top(origemShort))}${tbl('Origem',top(origemShort))}</div>
-   <div class="card"><h3>Hipótese diagnóstica</h3><p class="sub">Motivos mais frequentes</p>${hbars(top('hipotese',8))}${tbl('Hipótese',top('hipotese',8))}</div>
-   <div class="card"><h3>Grupo de atendimento</h3><p class="sub">Perfil dos casos</p>${hbars(count(l,'grupo'))}</div>
-   <div class="card"><h3>Faixa etária e transporte</h3><p class="sub">Quem chegou e como chegou</p>${hbars(count(l,'faixa'))}<div style="height:14px"></div>${hbars(count(l,'transporte'))}</div>
-   <div class="card wide"><h3>Qualidade do encaminhamento pela APS</h3><p class="sub">Percentual de “SIM” entre os registros que têm o campo preenchido</p>
-     <div class="qual">${Q.map(([n,s,t])=>`<div class="q"><b>${pct(s,t)}</b><span>${esc(n)} · ${s} de ${t}</span></div>`).join('')}${flags.map(([n,v])=>`<div class="q"><b>${v}</b><span>${esc(n)} · ${pct(v,l.length)} dos casos</span></div>`).join('')}</div></div>`;
+
+  $('charts').innerHTML=`
+   <h2 class="sec">Panorama das transferências de cuidados</h2>
+   ${card('Unidades solicitantes',hbarsG(orig)+tbl('Unidade',orig))}
+   ${card('Faixa etária',donut(faixa)+tbl('Faixa',faixa))}
+   ${card('Grupos clínicos',donut(grupo)+tbl('Grupo',grupo))}
+   ${card('Unidade de destino',donut(dest)+tbl('Unidade',dest))}
+   ${card('Tipologia do atendimento',vbars(tipo)+tbl('Hipótese',tipo),'wide')}
+   ${card('Transporte',hbarsG(transp)+(l.some(r=>r.narp)?`<p class="fn">Situação NARP: ${count(l,'narp').map(([k,v])=>`${esc(k)} ${v}`).join(' · ')}</p>`:'')+tbl('Meio',transp))}
+   <h2 class="sec">Tempo até o atendimento médico</h2>
+   ${card('Solicitação → atendimento médico',`<div class="big">${fmtDur(med(tt))}</div><p class="sub">Mediana de ${tt.length} pacientes com os dois horários · 90% em até ${fmtDur(p90(tt))}</p>`+hbarsG(binT))}
+   ${card('Admissão → atendimento médico',`<div class="big">${fmtDur(med(tp))}</div><p class="sub">Mediana de ${tp.length} pacientes com os dois horários · 90% em até ${fmtDur(p90(tp))}</p>`+hbarsG(binP))}
+   <h2 class="sec">Análise qualificada das transferências de cuidados</h2>
+   ${card('Transferências atendidas',`<div class="gw">${gauge(at,N)}<ul class="lg"><li><i style="background:var(--g1)"></i><span>Atendidos</span><b>${at}</b></li><li><i style="background:var(--g4)"></i><span>Sem registro de prontuário ou atendimento médico</span><b>${N-at}</b></li></ul></div>${dnf?`<p class="fn">*Dados não encontrados: ${dnf} casos</p>`:''}`+tbl('Situação',stat))}
+   ${card('Buscas ativas oriundas das transferências atendidas',ba.length?`<div class="ppw">${pessoas(baAt,ba.length)}<b class="ppv">${pctF(baAt,ba.length)}</b></div><p class="sub">${baAt} de ${ba.length} buscas ativas com atendimento</p>`:'<p class="note">Nenhuma busca ativa no período.</p>')}
+   ${card('Preenchimento completo do encaminhamento com sinais vitais',donut(contaSN(l,'ssvv'))+tbl('Resposta',contaSN(l,'ssvv')))}
+   ${card('Atendimento com manejo prévio à transferência',hbarsG(contaSN(l,'manejo'))+tbl('Resposta',contaSN(l,'manejo')))}
+   ${card('Registro do atendimento no e-SUS',hbarsG(contaSN(l,'esus'))+tbl('Resposta',contaSN(l,'esus')))}
+   ${card('Atendimento da APS realizado por',bolhas(aps)+tbl('Profissional',aps))}`;
   for(const c of $('charts').querySelectorAll('.card'))c.insertAdjacentHTML('afterbegin','<button class="btn sm xb noexp" type="button">Baixar imagem</button>');
 }
 // dica ao passar o cursor
@@ -796,20 +865,20 @@ $('xpdf').onclick=async()=>{
   const b=$('xpdf');b.disabled=true;$('xnote').textContent='Montando o PDF…';
   try{
     await loadJS(JSPDF);
-    const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-    const W=297,Hh=210,M=10,G=5,cw=W-2*M,half=(cw-G)/2;
-    pdf.setFont('helvetica','bold');pdf.setFontSize(15);pdf.text('Transferência de cuidados · Painel',M,M+5);
+    const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const W=210,Hh=297,M=10,G=5,cw=W-2*M,half=(cw-G)/2;
+    pdf.setFont('helvetica','bold');pdf.setFontSize(15);pdf.text('Boletim · Transferência de cuidados',M,M+5);
     pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(90);
     pdf.text(`Período: ${panelInfo.periodo||''}${panelInfo.filtros?'   |   '+panelInfo.filtros:''}   |   Gerado em ${fmtBR(localISO(new Date()))}`,M,M+11);
     let y=M+16;
     const place=(cv,x,w)=>{const hgt=cv.height*w/cv.width;return [hgt,()=>pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',x,y,w,hgt)]};
     const top=await shot($('xtop'));
     let [th,draw]=place(top,M,cw);draw();y+=th+G;
-    const cards=[...$('charts').querySelectorAll('.card')];
+    const cards=[...$('charts').children];const isWide=c=>c.tagName==='H2'||c.classList.contains('wide');
     let i=0;
     while(i<cards.length){
       $('xnote').textContent=`Montando o PDF… ${i+1} de ${cards.length}`;
-      const c=cards[i],wide=c.classList.contains('wide')||i===cards.length-1||cards[i+1].classList.contains('wide');
+      const c=cards[i],wide=isWide(c)||i===cards.length-1||isWide(cards[i+1]);
       const group=wide?[c]:[c,cards[i+1]];
       const cvs=[];for(const g of group)cvs.push(await shot(g));
       const w=wide?cw:half;
@@ -819,7 +888,7 @@ $('xpdf').onclick=async()=>{
       cvs.forEach((cv,k)=>pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',M+k*(half+G),y,w*scale,hs[k]*scale));
       y+=hmax+G;i+=group.length;
     }
-    await saveFile(`painel-transferencia-de-cuidados-${today()}.pdf`,pdf.output('blob'));
+    await saveFile(`boletim-transferencia-de-cuidados-${today()}.pdf`,pdf.output('blob'));
     $('xnote').textContent='';
   }catch(err){$('xnote').textContent='PDF não gerado: '+(err.message||err.code||err)}
   finally{b.disabled=false}
@@ -835,7 +904,7 @@ $('xxls').onclick=async()=>{
 
 function renderAll(){renderLive();renderLista();renderPainel()}
 let t0='ini';
-show(t0);setPreset('tudo');
+show(t0);setPreset('mes');
 }
 </script>
 </body>
