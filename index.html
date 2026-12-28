@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transferência de cuidados</title>
 <meta name="claude:search" content="Aplicativo para registrar transferências de cuidados de pacientes entre unidades de saúde, com formulário por seções, cronômetro automático da admissão até o atendimento médico e painel de gráficos com filtro por período. Funciona como um registro compartilhado que substitui uma planilha.">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <script src="vendor/supabase.min.js"></script>
 <script>// Conexão com o banco compartilhado (Supabase — projeto "diraps-transferencia").
 // A chave "publishable" é feita para ficar no navegador; o acesso é controlado pelas políticas do banco.
@@ -165,6 +166,24 @@ h2.sec{grid-column:1/-1;margin:14px 0 0;background:linear-gradient(90deg,light-d
 .bl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}.bl .b{border-radius:50%;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.2;border:1px solid var(--line)}
 .apsbox{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}.apsbox .f{flex:1 1 200px}.apsbox p{margin:0;flex:1 1 100%;font-size:14px;color:var(--mute)}
 .intro{font-size:18px;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px;grid-column:1/-1}.intro b.k{font-size:26px;font-weight:800}
+.txtdlg{position:fixed;inset:5vh max(16px,calc(50vw - 420px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;z-index:25;display:flex;flex-direction:column;box-shadow:0 10px 40px #0004}.txtdlg[hidden]{display:none!important}.txtdlg .dh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.txtdlg h2{font-size:19px;margin:0}
+#txtarea{flex:1;min-height:200px;width:100%;resize:none;border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.55 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+#pdfstage{position:fixed;left:-10000px;top:0;color-scheme:light}
+.pg{width:800px;min-height:2000px;box-sizing:border-box;background:#fff;color:#15181d;padding:0 30px 30px;color-scheme:light;--card:#fff;--ink:#15181d;--mute:#5d6573;--line:#e3e6eb;--soft:#eef1f5;--bg:#f6f7f9;font-family:Outfit,Figtree,sans-serif}
+.pg *{font-family:inherit}.pg h2,.pg h3,.pg .ct2,.pg .pill2 b,.pg .big{font-family:Antonio,Outfit,sans-serif!important;letter-spacing:.01em}
+.pg .charts{grid-template-columns:1fr 1fr;gap:12px}.pg .card{padding:12px 14px}.pg .pills{grid-template-columns:1fr}.pg .intro{margin-top:14px}
+.pgh{margin:0 -30px 18px;background:linear-gradient(90deg,#2b2b2b,#8a8a8a 60%,#e9e9e9);color:#fff;text-align:center;padding:26px 0 18px}.pgh b{display:block;font:700 64px/1 Antonio,sans-serif;letter-spacing:.02em;color:#111;text-shadow:1px 1px 0 #fff}.pgh span{display:block;margin-top:6px;font:500 18px Outfit,sans-serif;color:#111}
+.pg h2.ah{text-align:center;font-size:24px;margin:4px 0 12px}
+.capa{position:relative;overflow:hidden;margin:0 -30px -30px;height:2000px;background:linear-gradient(100deg,#1e1e1e 0%,#6e6e6e 30%,#b9b9b9 65%,#fff 100%);color:#111;text-align:center}
+.capa:before{content:'';position:absolute;left:-200px;bottom:-300px;width:900px;height:1100px;transform:skewX(-14deg);background:repeating-linear-gradient(90deg,#0000 0 34px,#ffffff22 34px 36px,#0000 36px 70px,#00000018 70px 73px);-webkit-mask:linear-gradient(#0000,#000 45%);mask:linear-gradient(#0000,#000 45%)}
+.capa>*{position:relative}
+.capa .ct{padding-top:70px}.capa .ct b{display:block;font:700 100px/1 Antonio,sans-serif;text-shadow:3px 3px 0 #fff}.capa .ct span{font:400 28px Outfit,sans-serif;letter-spacing:.02em}
+.capa h1{font:700 74px/1.15 Antonio,sans-serif;margin:400px 0 0;text-shadow:3px 3px 0 #fff}
+.capa .mes{font:400 64px/1.15 Outfit,sans-serif;color:#fff;margin-top:200px;text-shadow:2px 2px 0 #0004}
+.capa .rx{position:absolute;right:50px;top:1390px;width:540px;text-align:left;background:#00000033;border-radius:90px 140px 120px 160px/120px 90px 150px 110px;padding:28px 40px 22px;color:#111}
+.capa .rx h3{font:700 26px Antonio,sans-serif;text-decoration:underline;margin:0 0 14px}.capa .rx ul{margin:0;padding-left:26px;font:700 24px/1.35 Antonio,sans-serif}.capa .rx small{display:block;text-align:center;font:400 13px Outfit,sans-serif;margin-top:8px}
+.capa .inst{position:absolute;left:62px;bottom:70px;text-align:left;font:700 20px/1.45 Outfit,sans-serif;color:#fff;margin:0}
+.txt p{font-size:17px;line-height:1.6;text-align:justify;margin:0 0 12px}
 .big{font-size:34px;font-weight:800;letter-spacing:-.02em}
 .pill2>*{min-width:0;overflow-wrap:anywhere}
 @media(max-width:560px){.hb{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto}.pill2 b{font-size:24px;padding:4px 14px}h2.sec{font-size:16px}.dn svg{width:140px}}
@@ -249,7 +268,7 @@ th{color:var(--mute);font-weight:600}
       <div class="f"><label for="pori">Unidade de origem</label><select id="pori"></select></div>
       <div class="f"><label for="pcla">Classificação</label><select id="pcla"></select></div>
     </div>
-    <div class="xbar"><button class="btn sm" id="xpdf">Exportar boletim em PDF</button><button class="btn sm" id="xxls">Dados dos gráficos em Excel</button><span class="note" id="xnote"></span></div>
+    <div class="xbar"><button class="btn sm" id="xtxt">Gerar texto</button><button class="btn sm" id="xpdf">Exportar boletim em PDF</button><button class="btn sm" id="xxls">Dados dos gráficos em Excel</button><span class="note" id="xnote"></span></div>
     <form class="apsbox" id="apsbox" autocomplete="off" hidden></form>
     <div id="xtop"><h2 class="headline" id="hl"></h2><p class="note" id="fsum" style="margin:-10px 0 16px"></p>
     <div class="kpis" id="kpis"></div></div>
@@ -258,6 +277,11 @@ th{color:var(--mute);font-weight:600}
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
+<div class="txtdlg" id="txtdlg" hidden role="dialog" aria-modal="true" aria-labelledby="txttit"><div class="dh"><h2 id="txttit" style="margin-inline-end:auto">Texto do boletim</h2><button class="btn sm" id="txtfechar" type="button">Fechar</button></div>
+ <p class="note" style="margin:0 0 8px">Gerado com os dados filtrados no Painel. Você pode editar; o texto editado vai para o PDF do boletim.</p>
+ <textarea id="txtarea" spellcheck="true"></textarea>
+ <div class="tools" style="margin-top:10px"><button class="btn pri" id="txtcopiar" type="button">Copiar texto</button><button class="btn sm" id="txtregerar" type="button">Gerar de novo</button></div></div>
+<div id="pdfstage" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dtitle">
   <div class="dh"><div style="margin-inline-end:auto"><h2 id="dtitle">Nova transferência</h2><div class="sig" id="dsig"></div></div><button class="btn sm" id="fechar">Fechar</button></div>
   <form class="db" id="form" autocomplete="off">
@@ -325,7 +349,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28b</p>
 </div></div>
 
 <script>
@@ -785,6 +809,7 @@ function renderPainel(){
   const per=perTitulo(a,b);
   const fsum=[rc&&'Unidade receptora: '+rc,oc&&'Origem: '+oc,cc&&'Classificação: '+cc].filter(Boolean).join(' · ');
   panelInfo={periodo:per,filtros:fsum,total:l.length};
+  const chave=[a,b,rc,oc,cc].join('|');if(chave!==painelCtx.chave)textoEditado=null;
   const N=l.length;
   const at=l.filter(r=>r.status==='Atendido').length,dnf=l.filter(r=>r.status==='Dados não encontrados').length;
   const ba=l.filter(r=>r.buscaAtiva),baAt=ba.filter(r=>r.status==='Atendido').length;
@@ -799,6 +824,7 @@ function renderPainel(){
   const tots=meses.map(m=>totais.get(m));const temTot=k=>meses.length&&tots.every(t=>t&&t[k]!=null);const soma=k=>tots.reduce((s,t)=>s+(t?.[k]||0),0);
   const pAps=temTot('total_atendimentos')?f2(N,soma('total_atendimentos')):null,pMe=temTot('total_med_enf')?f2(N,soma('total_med_enf')):null;
   const dev=ba.filter(r=>r.devolutivaSei).length;
+  painelL=l;painelCtx={chave:[a,b,rc,oc,cc].join('|'),per,mediaDia,totAps:temTot('total_atendimentos')?soma('total_atendimentos'):null,totMe:temTot('total_med_enf')?soma('total_med_enf'):null,pAt:pctF(at,N),conf:f1(conf),pSv:pctF(sv,N),pEs:pctF(es,N),pMj:pctF(mj,N)};
 
   $('hl').innerHTML=`<span class="bt">Boletim</span><span class="bp">${esc(per)}</span>`;
   $('fsum').textContent=fsum;
@@ -887,38 +913,91 @@ $('charts').addEventListener('click',async e=>{
   catch(err){toast('Imagem não gerada: '+(err.message||err.code||err))}
   finally{b.disabled=false;b.textContent='Baixar imagem'}
 });
-$('xpdf').onclick=async()=>{
-  const b=$('xpdf');b.disabled=true;$('xnote').textContent='Montando o PDF…';
+/* ---------- texto do boletim (página 4) ---------- */
+let painelL=[],painelCtx={},textoEditado=null;
+const p2=(a,b)=>b?(a*100/b).toFixed(2).replace('.',',')+'%':'0%';
+const nomeU=s=>String(s||'Não informado').split(' - ')[0];
+const listaPct=(items,tot,fmt=(n,v)=>`${n}, com ${v} casos (${p2(v,tot)})`)=>{const p=items.map(([n,v])=>fmt(n,v));return p.length>1?p.slice(0,-1).join('; ')+' e '+p.at(-1):p[0]||''};
+const minus=s=>String(s).toLowerCase();
+function gerarTexto(){
+  const l=painelL,c=painelCtx,N=l.length;if(!N)return 'Nenhuma transferência no período filtrado.';
+  const per=c.per,P=[];
+  const noPer=/^[a-zç]+ \d{4}$/.test(per)?`No mês de ${per.replace(' ',' de ')}`:`No período de ${per}`;
+  P.push(`${noPer}, a Equipe de Gerenciamento de Casos (EGC) realizou o monitoramento individualizado de ${N} casos, mantendo uma média de ${c.mediaDia} acompanhamentos por dia útil. Observou-se um volume de ${N} compartilhamentos de cuidados originados nas UBS, CAPS e Policlínica da Região de Saúde Centro-Sul, com destino às unidades de emergência.`);
+  const ba=l.filter(r=>r.buscaAtiva),dev=ba.filter(r=>r.devolutivaSei).length;
+  P.push(ba.length?`Foram solicitadas ${ba.length} buscas ativas, correspondendo a ${p2(ba.length,N)} dos casos monitorados, das quais ${p2(dev,ba.length)} (${dev} casos) obtiveram resposta formal via Sistema Eletrônico de Informações (SEI) pelas Gerências de Serviços de Atenção Primária (GSAPs). Das ${ba.length} solicitações, ${ba.length-dev} não apresentavam resposta formal registrada no SEI até o fechamento do boletim (${fmtBR(today())}).`:'Não foram solicitadas buscas ativas no período.');
+  const orig=count(l,r=>nomeU(r.origem));const top=orig.filter(([,v])=>v*100/N>=3),rest=orig.length-top.length;
+  P.push(`Todas as transferências foram acompanhadas individualmente, com análise de faixa etária, potencial de gravidade e vulnerabilidades, fundamentada nos registros dos sistemas TrakCare, PEC e-SUS APS e FUSION. A ${top[0][0]} foi a principal unidade solicitante, com ${top[0][1]} casos (${p2(top[0][1],N)}).`+(top.length>1?` Na sequência, destacaram-se: ${listaPct(top.slice(1),N)}.`:'')+(rest?` As demais unidades e serviços apresentaram volumes menores, com participações individuais inferiores a 3%.`:''));
+  const fx=count(l,'faixa'),gx=l.filter(r=>/GESTANTE/i.test(r.faixa)).length,ad=l.filter(r=>/ADULTO/i.test(r.faixa)).length;
+  const fx2=[['ADULTO',ad+gx],...fx.filter(([k])=>!/ADULTO|GESTANTE/i.test(k))].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  const nomeF={ADULTO:'o público adulto',CRIANÇA:'as crianças',IDOSO:'os idosos',ADOLESCENTE:'os adolescentes'};
+  const predF={ADULTO:'do público adulto',CRIANÇA:'das crianças',IDOSO:'dos idosos',ADOLESCENTE:'dos adolescentes'};
+  P.push(`O perfil etário das transferências demonstra predominância ${predF[fx2[0][0]]||'de '+minus(fx2[0][0])}, que corresponde a ${p2(fx2[0][1],N)} das transferências${fx2[0][0]==='ADULTO'&&gx?', incluindo gestantes':''}.`+(fx2.length>1?` Na sequência, destacam-se ${listaPct(fx2.slice(1),N,(n,v)=>`${nomeF[n]||minus(n)}, com ${p2(v,N)}`)}.`:''));
+  const gr=count(l,'grupo');
+  P.push(`Quanto aos grupos clínicos, houve predominância dos casos do grupo ${minus(gr[0][0])}, correspondendo a ${p2(gr[0][1],N)} das transferências.`+(gr.length>1?` As demais demandas corresponderam a: ${listaPct(gr.slice(1),N,(n,v)=>`${minus(n)} (${p2(v,N)})`)}.`:''));
+  const tp=count(l,'hipotese');
+  P.push(`Quanto à tipologia do atendimento, a categoria “${minus(tp[0][0])}” reuniu o maior número de casos, ${tp[0][1]} casos (${p2(tp[0][1],N)}).`+(tp.length>1?` Na sequência: ${listaPct(tp.slice(1),N,(n,v)=>`${minus(n)}, com ${v} casos (${p2(v,N)})`)}.`:''));
+  const tr=count(l,'transporte'),ns=l.filter(r=>r.narp&&r.narp!=='NÃO ACIONADO'),nr=ns.filter(r=>r.narp==='RESGATADO').length;
+  P.push(`Quanto ao deslocamento para as unidades de emergência, predominou o uso de ${minus(tr[0][0]).replace(/^solicitado /,'')}, com ${tr[0][1]} ocorrências (${p2(tr[0][1],N)})`+(tr.length>1?`, seguido por ${listaPct(tr.slice(1),N,(n,v)=>`${n}, com ${v} ocorrências (${p2(v,N)})`)}`:'')+`.`+(ns.length?` No período analisado, foram registradas ${ns.length} solicitações ao NARP, das quais ${nr} foram efetivamente atendidas, correspondendo a uma taxa de atendimento de ${p2(nr,ns.length)} das demandas solicitadas ao NARP.`:''));
+  const ds=count(l,'receptora');
+  P.push(`Em relação às unidades de destino, ${ds[0][0]} concentrou o maior número de encaminhamentos, com ${ds[0][1]} casos (${p2(ds[0][1],N)}).`+(ds.length>1?` Na sequência, destacaram-se ${listaPct(ds.slice(1),N)}.`:''));
+  const at=l.filter(r=>r.status==='Atendido').length;
+  P.push(`Em ${p2(at,N)} dos casos (${at} casos), foi identificado registro de atendimento subsequente ao encaminhamento. Nos demais casos, não foi localizado registro de prontuário ou de atendimento médico nas bases consultadas.`);
+  const sim=k=>l.filter(r=>String(r[k]).toUpperCase()==='SIM').length;const sv=sim('ssvv'),mj=sim('manejo'),es=sim('esus');
+  P.push(`A análise qualificada dos processos de transferência demonstra que ${p2(sv,N)} dos encaminhamentos apresentaram preenchimento completo dos sinais vitais, correspondendo a ${sv} casos. O manejo clínico prévio à transferência foi realizado em ${mj} casos (${p2(mj,N)}). O registro no sistema e-SUS foi verificado em ${es} casos (${p2(es,N)}).`);
+  const ap=count(l,'apsPor');const nomeA={'MÉDICO':'profissionais médicos','ENFERMEIRO':'enfermeiros','MÉDICO E ENFERMEIRO':'forma compartilhada entre enfermeiro e médico','Outra Categoria':'outras categorias profissionais','Não se aplica':'não se aplica (origem em serviços que não são da APS)'};
+  P.push(`Quanto à categoria profissional responsável pela assistência na Atenção Primária à Saúde, identificou-se predominância de atendimentos realizados por ${nomeA[ap[0][0]]||minus(ap[0][0])}, em ${ap[0][1]} casos (${p2(ap[0][1],N)}).`+(ap.length>1?` Na sequência: ${listaPct(ap.slice(1),N,(n,v)=>`${nomeA[n]||minus(n)}, em ${v} casos (${p2(v,N)})`)}.`:''));
+  const emPer=/^[a-zç]+ \d{4}$/.test(per)?`Em ${per.replace(' ',' de ')}`:`No período de ${per}`;
+  P.push(`${emPer}, a EGC manteve atuação no monitoramento e acompanhamento individualizado das transferências, fortalecendo a integração entre os serviços da Rede de Atenção à Saúde. A atuação da EGC permanece estratégica para o fortalecimento da articulação entre APS e Rede de Urgência e Emergência, contribuindo para uma assistência cada vez mais integrada, qualificada e resolutiva.`);
+  const mesN=/^[a-zç]+ \d{4}$/.test(per)?per.split(' ')[0].toUpperCase():per;
+  P.push('LEVANTAMENTO DE DADOS:\nInfo-Saúde; Fichas de Compartilhamento de Cuidados; PEC e-SUS APS; TrakCare; FUSION; SEI');
+  P.push(`METODOLOGIA DE EXTRAÇÃO DOS DADOS:\nTotal de Atendimentos realizados pela APS Centro-Sul: Base de dados Info-Saúde. Filtros Utilizados: Atendimentos Individuais; mês ${mesN}; Nível Primário; Selecionado todas as UBS da Região Centro-Sul.${c.totAps!=null?` (${c.totAps})`:''}\nAtendimentos Realizados por enfermeiros e médicos na APS: Base de dados Info-Saúde. Filtros Utilizados: Atendimentos Individuais; mês ${mesN}; nível primário; UBS da Região Centro-Sul; CBO Enfermeiro da Estratégia de Saúde da Família, Médico da Estratégia de Saúde da Família, Enfermeiro, Médico de Família e Comunidade e Médico Residente.${c.totMe!=null?` (${c.totMe})`:''}\nData da consulta: ${fmtBR(today())}`);
+  return P.join('\n\n');
+}
+$('xtxt').onclick=()=>{if(textoEditado==null)textoEditado=gerarTexto();$('txtarea').value=textoEditado;$('txtdlg').hidden=false;$('scrim').hidden=false;$('txtarea').focus()};
+const fecharTxt=()=>{$('txtdlg').hidden=true;$('scrim').hidden=true};
+$('txtfechar').onclick=fecharTxt;
+$('txtarea').oninput=()=>{textoEditado=$('txtarea').value};
+$('txtregerar').onclick=()=>{textoEditado=gerarTexto();$('txtarea').value=textoEditado;toast('Texto gerado novamente com os dados atuais')};
+$('txtcopiar').onclick=async()=>{try{await navigator.clipboard.writeText($('txtarea').value);toast('Texto copiado')}catch(e){$('txtarea').select();document.execCommand('copy');toast('Texto copiado')}};
+
+/* ---------- PDF consolidado no formato do boletim ---------- */
+function capa(){const c=painelCtx,per=(c.per||'').toUpperCase(),m=/^[A-ZÇ]+ \d{4}$/.test(per);
+  return `<div class="capa"><div class="ct"><b>BOLETIM EGC</b><span>${esc(m?per.replace(' ','/'):per)}</span></div><h1>Equipe de<br>Gerenciamento de Casos</h1><div class="mes">${m?esc(per).replace(' ','<br>'):''}</div>
+  <div class="rx"><h3>Resumo Executivo</h3><ul><li>${painelL.length} transferências de cuidados da APS, CAPS e Policlínica para portas de emergência;</li><li>Média diária de ${c.mediaDia} acompanhamentos pela EGC;</li><li>${c.pAt} das transferências atendidas pelas portas de emergência;</li><li>${c.conf} de conformidade nos encaminhamentos*.</li></ul><small>*Média dos percentuais de sinais vitais completos (${c.pSv}), registro no e-SUS (${c.pEs}) e manejo prévio (${c.pMj}).</small></div>
+  <p class="inst">Governo do Distrito Federal<br>Secretaria de Estado de Saúde do Distrito Federal<br>Superintendência da Região de Saúde Centro Sul<br>Diretoria Regional de Atenção Primária à Saúde Centro Sul<br>Gerência de Acesso e Qualidade em Atenção Primária à Saúde Centro Sul<br>Equipe de Gerenciamento de Casos</p></div>`}
+function pagina(html){const d=document.createElement('div');d.className='pg';d.innerHTML=html;$('pdfstage').append(d);return d}
+const cabec=()=>`<div class="pgh"><b>BOLETIM EGC</b><span>${esc(painelCtx.per||'').toUpperCase()}</span></div>`;
+function clonar(nodes){return nodes.map(n=>{const c=n.cloneNode(true);c.querySelectorAll('.noexp').forEach(x=>x.remove());return c.outerHTML}).join('')}
+async function gerarPDF(){
+  const b=$('xpdf');b.disabled=true;$('xnote').textContent='Montando o boletim…';
+  const st=$('pdfstage');st.innerHTML='';st.hidden=false;
   try{
-    await loadJS(JSPDF);
-    const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-    const W=210,Hh=297,M=10,G=5,cw=W-2*M,half=(cw-G)/2;
-    pdf.setFont('helvetica','bold');pdf.setFontSize(15);pdf.text('Boletim · Transferência de cuidados',M,M+5);
-    pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(90);
-    pdf.text(`Período: ${panelInfo.periodo||''}${panelInfo.filtros?'   |   '+panelInfo.filtros:''}   |   Gerado em ${fmtBR(localISO(new Date()))}`,M,M+11);
-    let y=M+16;
-    const place=(cv,x,w)=>{const hgt=cv.height*w/cv.width;return [hgt,()=>pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',x,y,w,hgt)]};
-    const top=await shot($('xtop'));
-    let [th,draw]=place(top,M,cw);draw();y+=th+G;
-    const cards=[...$('charts').children];const isWide=c=>c.tagName==='H2'||c.classList.contains('wide');
-    let i=0;
-    while(i<cards.length){
-      $('xnote').textContent=`Montando o PDF… ${i+1} de ${cards.length}`;
-      const c=cards[i],wide=isWide(c)||i===cards.length-1||isWide(cards[i+1]);
-      const group=wide?[c]:[c,cards[i+1]];
-      const cvs=[];for(const g of group)cvs.push(await shot(g));
-      const w=wide?cw:half;
-      let hs=cvs.map(cv=>cv.height*w/cv.width);let hmax=Math.max(...hs);
-      let scale=1;if(hmax>Hh-2*M){scale=(Hh-2*M)/hmax;hmax*=scale}
-      if(y+hmax>Hh-M){pdf.addPage();y=M}
-      cvs.forEach((cv,k)=>pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',M+k*(half+G),y,w*scale,hs[k]*scale));
-      y+=hmax+G;i+=group.length;
+    await loadJS(JSPDF);await loadJS(H2C);
+    const k=$('kpis'),ch=[...$('charts').children];
+    const iA=ch.findIndex(x=>x.tagName==='H2'&&/análise/i.test(x.textContent)),iT=ch.findIndex(x=>x.tagName==='H2'&&/tempo/i.test(x.textContent));
+    const pan=ch.slice(0,iT),tem=ch.slice(iT,iA),ana=ch.slice(iA);
+    const res=k.querySelector('.resumo');
+    const pages=[
+     pagina(capa()),
+     pagina(cabec()+clonar([...k.querySelectorAll('.intro,.pills')])+`<div class="charts">${clonar(pan)}</div>`),
+     pagina(cabec()+`<h2 class="ah">Análise qualificada das transferências de cuidados</h2><div class="charts">${clonar(ana)}${clonar(tem)}</div>`),
+     pagina(cabec()+`<div class="txt">${(textoEditado??gerarTexto()).split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>').replace(/^(LEVANTAMENTO DE DADOS:|METODOLOGIA DE EXTRAÇÃO DOS DADOS:)/,'<b>$1</b>')}</p>`).join('')}</div>`)
+    ];
+    await Promise.all(['700 20px Antonio','400 20px Outfit','500 20px Outfit','700 20px Outfit'].map(f=>document.fonts.load(f).catch(()=>{})));await document.fonts.ready;const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:[600,1500]});
+    for(let i=0;i<pages.length;i++){
+      $('xnote').textContent=`Montando o boletim… página ${i+1} de ${pages.length}`;
+      const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',logging:false,ignoreElements:e=>e.classList?.contains('noexp')});
+      if(i)pdf.addPage([600,1500]);
+      let w=600,h=cv.height*w/cv.width;if(h>1500){w=w*1500/h;h=1500}
+      pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',(600-w)/2,0,w,h);
     }
-    await saveFile(`boletim-transferencia-de-cuidados-${today()}.pdf`,pdf.output('blob'));
+    await saveFile(`boletim-${slug(painelCtx.per||'periodo')}.pdf`,pdf.output('blob'));
     $('xnote').textContent='';
   }catch(err){$('xnote').textContent='PDF não gerado: '+(err.message||err.code||err)}
-  finally{b.disabled=false}
-};
+  finally{st.innerHTML='';st.hidden=true;b.disabled=false}
+}
+$('xpdf').onclick=gerarPDF;
 $('xxls').onclick=async()=>{
   try{
     const X=await loadXLSX();const wb=X.utils.book_new();
