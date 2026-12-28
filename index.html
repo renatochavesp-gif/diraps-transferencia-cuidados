@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head><script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transferência de cuidados</title>
@@ -217,6 +217,7 @@ th{color:var(--mute);font-weight:600}
     <button role="tab" id="tab-pai" aria-selected="false">Painel</button>
     <button role="tab" id="tab-usu" aria-selected="false" hidden>Usuários</button>
   </nav>
+  <button class="btn sm" id="tema" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"></button>
   <button class="btn pri" id="novo">+ Nova transferência</button>
   <span class="who" id="who" hidden><span class="ini" id="whoini"></span><button class="btn sm" id="sair">Sair</button></span>
 </div></header>
@@ -350,7 +351,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28e</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28f</p>
 </div></div>
 
 <script>
@@ -1013,5 +1014,10 @@ let t0='ini';
 show(t0);setPreset('mes');
 }
 </script>
+<script>(()=>{const b=document.getElementById('tema'),r=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const atual=()=>r.dataset.theme||(mq.matches?'dark':'light');
+const pinta=()=>{b.textContent=atual()==='dark'?'☀ Claro':'☾ Escuro'};
+b.onclick=()=>{const n=atual()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('tema',n)}catch(e){}pinta()};
+mq.addEventListener('change',pinta);pinta()})()</script>
 </body>
 </html>
