@@ -351,7 +351,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-31a</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-31b</p>
 </div></div>
 
 <script>
@@ -403,7 +403,8 @@ const OBRIG=[['data','Data'],['hSol','Hora da solicitação'],['ident','Identifi
  ['narp','Situação NARP'],['status','Status'],['classif','Classificação de risco'],['admissao','Hora da admissão'],['atendimento','Hora do atendimento médico'],
  ['ciencia','Ciência/aceite da porta'],['ssvv','Encaminhamento com sinais vitais'],['esus','Registro no e-SUS'],['apsPor','Atendimento na APS por'],['manejo','Manejo na UBS']];
 const SEM_ATEND=['Não atendido','Dados não encontrados'];
-const faltando=r=>OBRIG.filter(([k])=>!(SEM_ATEND.includes(r.status)&&['admissao','atendimento','classif'].includes(k))&&!String(r[k]??'').trim());
+const PEND_ATIVA=false; // teste: marcação de pendência desligada temporariamente
+const faltando=r=>!PEND_ATIVA?[]:OBRIG.filter(([k])=>!(SEM_ATEND.includes(r.status)&&['admissao','atendimento','classif'].includes(k))&&!String(r[k]??'').trim());
 const pendencias=r=>faltando(r).map(([,l])=>l);
 const waiting=r=>pendencias(r).length>0;
 const waitingAdm=r=>!r.admissao&&!r.status&&r.data>=addDays(today(),-2);
