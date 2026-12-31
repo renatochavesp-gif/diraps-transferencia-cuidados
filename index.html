@@ -244,7 +244,7 @@ th{color:var(--mute);font-weight:600}
     <div class="tools" style="margin-top:16px">
       <button class="btn sm" id="exp">Exportar Excel</button>
       <label class="btn sm" for="imp">Importar planilha</label>
-      <input type="file" id="imp" accept=".xlsx,.xls" hidden>
+      <input type="file" id="imp" accept=".xlsx,.xlsm,.xls,.ods,.csv" hidden>
       <span class="note" id="impnote"></span>
     </div>
   </section>
@@ -351,7 +351,7 @@ th{color:var(--mute);font-weight:600}
   <p>HRGu · tempo da admissão ao atendimento médico</p>
   <a class="btn pri" id="entrar" href="https://xapncybuskusyzxjmqoc.supabase.co/auth/v1/authorize?provider=google&amp;redirect_to=https%3A%2F%2Fdirapstc.rotinaagil.net.br%2F" style="width:100%;text-decoration:none;justify-content:center">Entrar com Google</a>
   <p class="note" id="loginmsg" style="margin:14px 0 0">Use sua conta Google. Seu nome fica registrado como assinatura nos registros que você incluir ou alterar.</p>
-  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-28f</p>
+  <p class="note" style="margin:8px 0 0;opacity:.6;font-size:12px">versão 2026-12-31a</p>
 </div></div>
 
 <script>
@@ -678,7 +678,17 @@ $('exp').onclick=async()=>{
   }catch(e){toast('Exportação não concluída')}
 };
 /* importação: aceita a planilha no formato atual */
-const H={};COLS.forEach(([h,k])=>{if(typeof k==='string')H[h.replace(/\s+/g,' ').trim().toUpperCase()]=k});
+const normH=h=>String(h).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+const H={};COLS.forEach(([h,k])=>{if(typeof k==='string')H[normH(h)]=k});
+Object.assign(H,{'N':null,'HORA DA SOLICITACAO':'hSol','SOLICITACAO':'hSol','IDENTIFICACAO':'ident','HORA ADMISSAO':'admissao','HORA DA ADMISSAO':'admissao','ADMISSAO':'admissao','HORA ATENDIMENTO MEDICO':'atendimento','HORA DO ATENDIMENTO MEDICO':'atendimento','ATENDIMENTO MEDICO':'atendimento','DEVOLUTIVA NO SEI':'devolutivaSei','DEVOLUTIVA SEI':'devolutivaSei','OBSERVACAO':'obs','OBSERVACOES':'obs'});
+const keyH=h=>{const n=normH(h);if(n in H)return H[n];if(n.startsWith('IDENTIFICACAO'))return 'ident';if(n.startsWith('PREENCHIMENTO COMPLETO'))return 'ssvv';if(n.startsWith('CIENCIA'))return 'ciencia';if(n.startsWith('CASOS GRAVES'))return 'gravesSemComp';if(n.includes('FALTA DE MEDICO'))return 'faltaMedico';if(n.startsWith('HA REGISTRO NO ESUS'))return 'esus';if(n.startsWith('FOI REALIZADO ALGUM MANEJO'))return 'manejo';if(n.startsWith('ATENDIMENTO NA APS'))return 'apsPor';return null};
+/* acha a aba e a linha de cabeçalho (pode haver títulos acima) */
+function acharTabela(X,wb){let best=null;
+  for(const nm of wb.SheetNames){const arr=X.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});
+    for(let i=0;i<Math.min(arr.length,30);i++){const ks=(arr[i]||[]).map(keyH);const hit=new Set(ks.filter(Boolean));
+      if(hit.has('data')&&hit.size>=4){const nd=arr.slice(i+1).filter(l=>l.some(v=>v!==''&&v!=null)).length;
+        if(!best||nd>best.nd)best={nm,arr,i,ks,nd};break}}}
+  return best}
 function cellDT(v,base){
   if(v==null||v==='')return '';
   if(v instanceof Date)return localISO(v);
@@ -696,13 +706,13 @@ $('imp').onchange=async e=>{
   try{
     const X=await loadXLSX();
     const wb=X.read(await f.arrayBuffer());
-    const ws=wb.Sheets[wb.SheetNames[0]];
-    const arr=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
-    const head=(arr[0]||[]).map(h=>String(h).replace(/\s+/g,' ').trim().toUpperCase());
+    const tb=acharTabela(X,wb);
+    if(!tb){$('impnote').textContent='Não encontrei o cabeçalho da planilha (a linha com DATA, UNIDADE DE ORIGEM etc.) em nenhuma aba.';return}
+    const arr=tb.arr.slice(tb.i);
     const have=new Set(rows.map(r=>[r.data,r.hSol,r.ident].join('|')));
     let n=0,skip=0;
     for(const line of arr.slice(1)){
-      const o={};head.forEach((h,i)=>{const k=H[h];if(k)o[k]=line[i]});
+      const o={};tb.ks.forEach((k,i)=>{if(k&&(o[k]===undefined||o[k]===''))o[k]=line[i]});
       if(!o.data&&!o.ident&&!o.origem)continue;
       const r={};const data=cellDT(o.data).slice(0,10);
       r.data=data;r.hSol=(cellDT(o.hSol,data||'2000-01-01')||'').slice(11,16);
@@ -714,7 +724,7 @@ $('imp').onchange=async e=>{
       await persist('new',r);n++;
       $('impnote').textContent=`Importando… ${n}`;
     }
-    $('impnote').textContent=`${n} registros importados${skip?`, ${skip} já existiam e foram ignorados`:''}.`;
+    $('impnote').textContent=`${n} registros importados da aba "${tb.nm}"${skip?`, ${skip} já existiam e foram ignorados`:''}${!n&&!skip?' — as linhas abaixo do cabeçalho estão sem DATA, IDENTIFICAÇÃO e UNIDADE DE ORIGEM':''}.`;
   }catch(err){$('impnote').textContent='Não foi possível importar: '+(err.code||err.message||err)}
 };
 
